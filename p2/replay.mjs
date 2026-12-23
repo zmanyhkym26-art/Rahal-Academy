@@ -1,0 +1,116 @@
+import {validate,skillKey} from './events.mjs';
+
+export function canonical(value) {
+  return JSON.stringify(value, (_, v) => v && typeof v === 'object' && !Array.isArray(v)
+    ? Object.fromEntries(Object.keys(v).sort().map(k => [k,v[k]])) : v);
+}
+// IndexedDB may hold cyclic/non-JSON values. Do not stringify them into false matches.
+export function equal(a,b,depth=0) {
+  if (depth>24 || typeof a !== typeof b) return false;
+  if (a===null || b===null || typeof a==='string' || typeof a==='boolean') return a===b;
+  if (typeof a==='number') return Number.isFinite(a) && a===b;
+  if (typeof a!=='object' || Array.isArray(a)!==Array.isArray(b)) return false;
+  const keys=Object.keys(a);
+  if (keys.length!==Object.keys(b).length) return false;
+  if (Array.isArray(a)) {
+    if (a.length!==b.length || keys.length!==a.length) return false;
+  } else if (Object.getPrototypeOf(a)!==Object.prototype || Object.getPrototypeOf(b)!==Object.prototype) return false;
+  return keys.every(k=>Object.hasOwn(b,k) && equal(a[k],b[k],depth+1));
+}
+export const scope = c => [c.profileId,c.subject,c.track];
+export const isId = x => typeof x === 'string' && /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(x);
+// Synchronous CRC for accidental local damage, not authentication. Never await I/O inside IDB.
+const table = Uint32Array.from({length:256},(_,v) => {
+  for (let bit=0;bit<8;bit++) v = (v>>>1) ^ ((v&1) ? 0xedb88320 : 0);
+  return v;
+});
+export function checksum(data) {
+  let n = 0xffffffff;
+  for (const b of new TextEncoder().encode(canonical(data))) n = table[(n^b)&255] ^ (n>>>8);
+  return ((n^0xffffffff)>>>0).toString(16).padStart(8,'0');
+}
+export function empty(profileId) {
+  if (!isId(profileId)) throw Error('INVALID_PROFILE');
+  return {reader:1,profileId,head:{localSeq:0,seal:'00000000'},sources:{},skills:{},positions:{}};
+}
+export function checkTransition(event,prior) {
+  if (event.type === 'presented') {
+    if (prior && prior.type !== 'answered') throw Error('OPEN_ATTEMPT');
+  } else if (!prior || prior.type === 'answered' || prior.eventId !== event.previous ||
+      prior.attemptId !== event.attemptId || prior.presentationId !== event.presentationId ||
+      !equal(prior.context,event.context) || (event.type === 'hinted' && prior.type !== 'presented') ||
+      (event.type === 'answered' && event.support !== Number(prior.type === 'hinted'))) {
+    throw Error('INVALID_TRANSITION');
+  }
+}
+
+// Mutates only the caller's isolated projection. No clock, random IDs or external effects.
+export function advance(state,input,sourceId,priorAttempt) {
+  const event = validate(input), c = event.context;
+  if (c.profileId !== state.profileId || !isId(sourceId)) throw Error('INVALID_SOURCE');
+  const position = canonical(scope(c)), key = canonical(skillKey(c));
+  checkTransition(event,state.positions[position]);
+  const skill = state.skills[key] ??= {answers:0,correct:0,measured:0,supported:0,hints:0,reward:false};
+  const reward = event.type === 'answered' && event.score === 1 && !event.support && !skill.reward;
+  if (event.type === 'hinted') skill.hints++;
+  if (event.type === 'answered') {
+    skill.answers++;
+    skill.correct += Number(event.score === 1);
+    skill.measured += Number(event.score !== null);
+    skill.supported += event.support;
+    skill.reward ||= reward;
+  }
+  const localSeq = state.head.localSeq + 1;
+  const sourceSeq = (state.sources[sourceId] ?? 0) + 1;
+  if (!Number.isSafeInteger(localSeq) || !Number.isSafeInteger(sourceSeq)) throw Error('INVALID_SEQUENCE');
+  const values = {event,sourceId,sourceSeq,localSeq,priorAttempt,reward,delivery:'local_only',previousSeal:state.head.seal};
+  const seal = checksum(values);
+  state.sources[sourceId] = sourceSeq;
+  state.positions[position] = event;
+  state.head = {localSeq,seal};
+  return {...values,seal};
+}
+
+// Prefix verification is deliberate: cached snapshots never override history.
+export function rebuild(rows,expected,checkpoint) {
+  if (!Array.isArray(rows) || !rows.length) throw Error('EMPTY_HISTORY');
+  let state = empty(rows[0].event.context.profileId);
+  const ids = new Set(), attempts = new Set(), presentations = new Set(), turns = new Map();
+  const cut = checkpoint?.head?.localSeq;
+  if (checkpoint !== undefined && !(Number.isSafeInteger(cut) && cut>0 && cut<=rows.length)) throw Error('BAD_SNAPSHOT');
+  for (const row of rows) {
+    try {
+      const e = validate(row.event), c = e.context;
+      if (ids.has(e.eventId)) throw Error('DUPLICATE_EVENT');
+      ids.add(e.eventId);
+      const turnKey = turn => canonical([c.planId,c.slot,turn]);
+      let prior = null;
+      if (e.type === 'presented') {
+        if (attempts.has(e.attemptId) || presentations.has(e.presentationId) || turns.has(turnKey(c.turn))) throw Error('OPPORTUNITY_TAKEN');
+        attempts.add(e.attemptId); presentations.add(e.presentationId);
+        if (c.turn>1) {
+          const prev = turns.get(turnKey(c.turn-1));
+          if (!prev || prev.type!=='answered' || !equal(scope(c),scope(prev.context))) throw Error('INVALID_TURN');
+          prior = prev.attemptId;
+        }
+      }
+      const calculated = advance(state,e,row.sourceId,prior);
+      if (!equal(calculated,row)) throw Error('BROKEN_CHAIN');
+      turns.set(turnKey(c.turn),e);
+      if (cut === row.localSeq) {
+        if (!equal(state,checkpoint)) throw Error('BAD_SNAPSHOT');
+        state = structuredClone(checkpoint);
+      }
+    } catch (cause) {
+      const error = new Error('CORRUPT_HISTORY: '+cause.message);
+      error.lastVerified = ids.size ? Math.max(0,rows.indexOf(row)) : 0;
+      throw error;
+    }
+  }
+  if (expected !== undefined && !equal(state.head,expected)) {
+    const error = Error('HEAD_MISMATCH');
+    error.lastVerified = state.head.localSeq;
+    throw error;
+  }
+  return state;
+}

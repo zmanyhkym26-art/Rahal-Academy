@@ -79,3 +79,6 @@ Thumbs.db
 !/tests/peer.mjs
 !/tests/races.mjs
 !/docs/GROUP_A.md
+!/p2/replay.mjs
+!/tests/replay.test.mjs
+!/tests/audit.mjs

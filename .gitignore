@@ -60,3 +60,12 @@ __pycache__/
 Thumbs.db
 .vscode/
 .idea/
+
+# P2 reviewed paths
+!/p2/
+/p2/*
+!/p2/events.mjs
+!/tests/
+/tests/*
+!/tests/contract.test.mjs
+!/docs/STORAGE_CORE.md

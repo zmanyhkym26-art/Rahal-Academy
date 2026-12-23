@@ -45,7 +45,8 @@ for browser in browsers:
                   'restart before hint:', 'same opportunity=OPPORTUNITY_TAKEN','conflicting replay refused',
                   'summary repaired from verified history','corrupt journal refuses further writes',
                   'interrupted restore: events','rollback empty: meta','second generation multiorigin roundtrip',
-                  'manual bad file refused without overwrite']:
+                  'manual bad file refused without overwrite','invalid turn leaves original intact: skillVersion',
+                  'same family form and item variants survive replay and restore']:
         if label not in result: raise SystemExit('Missing coverage: '+label)
 for path in [*files,root/'tests/browser.py',root/'tests/verify.py',root/'tests/lab.html']:
     log.append(hashlib.sha256(path.read_bytes()).hexdigest()+'  '+path.relative_to(root).as_posix())

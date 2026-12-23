@@ -33,6 +33,16 @@ export function empty(profileId) {
   if (!isId(profileId)) throw Error('INVALID_PROFILE');
   return {reader:1,profileId,head:{localSeq:0,seal:'00000000'},sources:{},skills:{},positions:{}};
 }
+// One teaching target per slot. Alternative items must stay within its pinned family.
+const fixedTarget = 'profileId planId planVersion slot subject track course unit skill skillVersion family purpose bundle policy'.split(' ');
+export function retryLink(c,previousAnswer) {
+  const prev=previousAnswer?.context;
+  if (previousAnswer?.type!=='answered' || prev.turn!==c.turn-1 ||
+      fixedTarget.some(k=>prev[k]!==c[k]) ||
+      (prev.item===c.item && (prev.revision!==c.revision || prev.situation!==c.situation)))
+    throw Error('INVALID_TURN');
+  return previousAnswer.attemptId;
+}
 export function checkTransition(event,prior) {
   if (event.type === 'presented') {
     if (prior && prior.type !== 'answered') throw Error('OPEN_ATTEMPT');
@@ -89,9 +99,7 @@ export function rebuild(rows,expected,checkpoint) {
         if (attempts.has(e.attemptId) || presentations.has(e.presentationId) || turns.has(turnKey(c.turn))) throw Error('OPPORTUNITY_TAKEN');
         attempts.add(e.attemptId); presentations.add(e.presentationId);
         if (c.turn>1) {
-          const prev = turns.get(turnKey(c.turn-1));
-          if (!prev || prev.type!=='answered' || !equal(scope(c),scope(prev.context))) throw Error('INVALID_TURN');
-          prior = prev.attemptId;
+          prior = retryLink(c,turns.get(turnKey(c.turn-1)));
         }
       }
       const calculated = advance(state,e,row.sourceId,prior);

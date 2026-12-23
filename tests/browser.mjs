@@ -59,6 +59,7 @@ export async function run(stage, state) {
   check(scopes.length === (stage === 'present' ? 0 : 1), stage+': persisted scope discovery');
   if (stage === 'present') {
     await (await import('./audit.mjs')).auditChecks(check);
+    await (await import('./turns.mjs')).turns(check);
     const p = reserve(example(), 100);
     const c = p.context;
     check(await cut(journal,p,'events'), 'abort reservation after event write');

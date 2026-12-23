@@ -86,3 +86,4 @@ Thumbs.db
 !/tests/backup.test.mjs
 !/tests/restore.mjs
 !/docs/P2_GROUP_A_RESULTS.txt
+!/tests/turns.mjs

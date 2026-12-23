@@ -1,5 +1,5 @@
 import {validate, skillKey} from './events.mjs';
-import {advance,empty,rebuild,canonical,scope,isId,equal} from './replay.mjs';
+import {advance,empty,rebuild,canonical,scope,isId,equal,retryLink} from './replay.mjs';
 import {encode,verifiedBackup} from './backup.mjs';
 
 const name = 'rahal.p2.synthetic.groupA';
@@ -257,9 +257,7 @@ export async function openJournal(space) {
           }
           if (taken.result) throw new Error('OPPORTUNITY_TAKEN');
 
-          const priorAttempt = previous?.result?.event.attemptId ?? null;
-          if (previous && (!priorAttempt || previous.result.event.context.subject !== c.subject ||
-              previous.result.event.context.track !== c.track)) throw new Error('INVALID_TURN');
+          const priorAttempt = previous ? retryLink(c,previous.result?.event) : null;
 
           const row = advance(state,event,source.result,priorAttempt);
           if (row.reward) meta.add(event.eventId,rewardKey);

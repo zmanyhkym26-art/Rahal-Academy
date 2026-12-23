@@ -63,7 +63,8 @@ def launch(port, profile, stage, state):
                 if ready['result'].get('value'): break
                 time.sleep(.05)
             else: raise TimeoutError('lab page not loaded')
-            expr = "import('/tests/browser.mjs').then(m=>m.run(%s,%s))" % (json.dumps(stage),json.dumps(state))
+            module = 'restore' if stage in ('export','restore','confirm') else 'browser'
+            expr = "import('/tests/%s.mjs').then(m=>m.run(%s,%s))" % (module,json.dumps(stage),json.dumps(state))
             result = call(ws,'Runtime.evaluate',expression=expr,awaitPromise=True,returnByValue=True)
             if 'exceptionDetails' in result:
                 raise RuntimeError(result['exceptionDetails'].get('exception',{}).get('description','browser exception'))
@@ -84,13 +85,23 @@ if __name__ == '__main__':
             try: server.serve_forever()
             except KeyboardInterrupt: pass
         sys.exit(0)
-    profile = tempfile.mkdtemp(prefix='rahal-synthetic-', dir=os.environ.get('TMPDIR') or tempfile.gettempdir())
+    scratch = os.environ.get('TMPDIR') or tempfile.gettempdir()
+    profile = tempfile.mkdtemp(prefix='rahal-synthetic-', dir=scratch)
     with ThreadingHTTPServer(('127.0.0.1',0), Files) as server:
         threading.Thread(target=server.serve_forever,daemon=True).start()
         state, checks = None, []
         try:
-            phases = ('present','unassisted','submit','resume')
+            recovery = ('export','restore','confirm')
+            phases = recovery if '--recovery' in sys.argv else ('present','unassisted','submit','resume',*recovery)
             for phase in phases:
+                if phase=='restore':
+                    if not isinstance(state,dict) or not isinstance(state.get('file'),str):
+                        raise RuntimeError('missing export')
+                    # New browser profile: the external file is the only input, not the first IDB.
+                    output=Path(tempfile.mkdtemp(prefix='rahal-files-',dir=scratch))/'synthetic.json'
+                    output.write_bytes(state['file'].encode('utf-8'))
+                    profile=tempfile.mkdtemp(prefix='rahal-recovered-',dir=scratch)
+                    state={'file':output.read_bytes().decode('utf-8')}
                 result = launch(server.server_port,profile,phase,state)
                 checks.extend(result['passed'])
                 state = result['state']

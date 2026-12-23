@@ -1,5 +1,6 @@
 import {validate, skillKey} from './events.mjs';
 import {advance,empty,rebuild,canonical,scope,isId,equal} from './replay.mjs';
+import {encode,verifiedBackup} from './backup.mjs';
 
 const name = 'rahal.p2.synthetic.groupA';
 const stores = ['events', 'positions', 'meta'];
@@ -43,7 +44,12 @@ function transaction(db, mode, schedule) {
     function guard(fn) {
       return () => {
         try { fn(); }
-        catch (error) { failure = error; tx.abort(); }
+        catch (error) {
+          failure = error;
+          try { tx.abort(); } catch (abortError) {
+            if (abortError.name !== 'InvalidStateError') reject(abortError);
+          }
+        }
       };
     }
     const store = key => tx.objectStore(key);
@@ -83,6 +89,72 @@ function inspected(store,read,id,finish,{checkpoint,repair=false}={}) {
   });
 }
 
+// The cut is a single transaction, including all profile heads. No hashing awaits here.
+function snapshot(store,read,done) {
+  const size = store('events').count();
+  const pointers = store('positions').count();
+  const source = store('meta').get('source');
+  read(store('meta').getAllKeys(), keys => {
+    if (!isId(source.result)) throw Error('MISSING_SOURCE');
+    const profiles = keys.filter(isId);
+    if (!profiles.length) {
+      if (keys.length!==1 || size.result || pointers.result) throw Error('INCOMPLETE_TARGET');
+      return done([]);
+    }
+    if (profiles.length>512 || size.result>30000) throw Error('EXPORT_LIMIT');
+    const entries = [];
+    let events=0, positions=0;
+    for (const id of profiles) {
+      inspected(store,read,id,(state,rows)=>{
+        events += rows.length;
+        positions += Object.keys(state.positions).length;
+        entries.push({state,rows});
+        if (entries.length===profiles.length) {
+          if (size.result!==events || pointers.result!==positions) throw Error('INCOMPLETE_TARGET');
+          done(entries);
+        }
+      });
+    }
+  });
+}
+
+// Never restore into the primary namespace. Recheck emptiness under the write lock.
+export async function restoreBackup(text,space=crypto.randomUUID()) {
+  if (!isId(space)) throw Error('INVALID_SPACE');
+  const {entries,digest}=await verifiedBackup(text);
+  const count=entries.reduce((n,x)=>n+x.rows.length,0);
+  const db=await open(space);
+  try {
+    return await transaction(db,'readwrite',(store,read,done)=>{
+      const meta=store('meta');
+      const marker=meta.get('restored');
+      snapshot(store,read,existing=>{
+        if (existing.length) {
+          if (marker.result!==digest || !equal(existing,entries)) throw Error('TARGET_NOT_EMPTY');
+          return done({space,count,repeated:true});
+        }
+        meta.add(digest,'restored');
+        for (const {state,rows} of entries) {
+          const id=state.profileId;
+          meta.add(state.head,id);
+          meta.add(state,['summary',id]);
+          // Do not copy the previous installation's owner. Require a fresh explicit claim.
+          meta.add({token:crypto.randomUUID(),generation:1},['writer',id]);
+          for (const row of rows) {
+            store('events').add(row);
+            if (row.reward) meta.add(row.event.eventId,['reward',...skillKey(row.event.context),1]);
+          }
+          for (const e of Object.values(state.positions)) store('positions').add(e.eventId,scope(e.context));
+        }
+        snapshot(store,read,restored=>{
+          if (!equal(restored,entries)) throw Error('RESTORE_MISMATCH');
+          done({space,count,repeated:false});
+        });
+      });
+    });
+  } finally { db.close(); }
+}
+
 export async function openJournal(space) {
   const db = await open(space);
   const token = crypto.randomUUID();
@@ -98,6 +170,10 @@ export async function openJournal(space) {
     });
   }
   return Object.freeze({
+    async exportBackup() {
+      const entries=await transaction(db,'readonly',snapshot);
+      return encode(entries);
+    },
     audit: (context,checkpoint) => audit(context,checkpoint),
     repair: context => audit(context,undefined,true),
     summary({profileId}) {

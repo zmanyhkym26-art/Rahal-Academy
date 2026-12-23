@@ -1,0 +1,49 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {example,reserve,answer} from '../p2/events.mjs';
+import {advance,empty,canonical} from '../p2/replay.mjs';
+const backup = await import('../p2/backup.mjs').catch(e=>{
+  if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e;
+  return {};
+});
+function fixture() {
+  const c=example(), p=reserve(c), source=crypto.randomUUID(), state=empty(c.profileId);
+  const rows=[p,answer(p,1)].map(e=>advance(state,e,source,null));
+  return {rows,state};
+}
+
+test('unordered profiles yield one canonical file; noncanonical input is rejected',async()=>{
+  const pair=[fixture(),fixture()].sort((x,y)=>x.state.profileId<y.state.profileId?-1:1);
+  const ascending=await backup.encode(pair);
+  const descending=await backup.encode([...pair].reverse());
+  assert.ok(ascending===descending,'noncanonical profile order');
+  const doc=JSON.parse(ascending);
+  doc.body.entries.reverse();
+  doc.digest=await backup.digest(doc.body);
+  await assert.rejects(backup.decode(canonical(doc)));
+});
+
+test('canonical bounded backup roundtrip, with independent head and projection',async()=>{
+  assert.equal(typeof backup.encode,'function');
+  const entries=[fixture()];
+  const text=await backup.encode(entries);
+  assert.deepEqual(await backup.decode(text),entries);
+  assert.equal(text,await backup.encode(entries));
+  await assert.rejects(backup.decode(text.slice(0,-2)));
+  await assert.rejects(backup.decode(text.replace('"score":1','"score":0')));
+  await assert.rejects(backup.decode(' '.repeat(backup.MAX_BYTES+1)));
+  await assert.rejects(backup.decode('{}'));
+});
+
+test('even a recomputed digest cannot legitimize a gap or incompatible format',async()=>{
+  const text=await backup.encode([fixture()]);
+  for(const change of [x=>x.version++,x=>x.count++,x=>x.entries[0].rows.pop(),
+    x=>x.entries[0].state.reader++,x=>x.entries[0].rows.reverse(),x=>x.entries[0].rows[0].event.name='synthetic',
+    x=>x.entries[0].rows[0].event.context.policy++,x=>x.entries[0].rows.push(x.entries[0].rows[1]),
+    x=>x.entries[0].rows[1].event.score=0,x=>x.entries.push(x.entries[0])]) {
+    const bundle=JSON.parse(text);
+    change(bundle.body);
+    bundle.digest=await backup.digest(bundle.body);
+    await assert.rejects(backup.decode(canonical(bundle)));
+  }
+});

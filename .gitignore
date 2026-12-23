@@ -82,3 +82,7 @@ Thumbs.db
 !/p2/replay.mjs
 !/tests/replay.test.mjs
 !/tests/audit.mjs
+!/p2/backup.mjs
+!/tests/backup.test.mjs
+!/tests/restore.mjs
+!/docs/P2_GROUP_A_RESULTS.txt

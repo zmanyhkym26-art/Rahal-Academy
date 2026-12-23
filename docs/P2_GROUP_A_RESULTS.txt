@@ -1,0 +1,200 @@
+node -v (0.09s)
+v24.15.0
+
+python.exe --version (0.07s)
+Python 3.14.9
+
+node check.cjs (0.51s)
+PASS - assets, curriculum, progress thresholds, languages, demo storage isolation
+PASS - bilingual report, empty/demo/full records, zero vs missing, next steps, read-only dialog
+
+node --check p2/backup.mjs (0.18s)
+
+
+node --check p2/events.mjs (0.19s)
+
+
+node --check p2/replay.mjs (0.20s)
+
+
+node --check p2/storage.mjs (0.21s)
+
+
+node --check tests/audit.mjs (0.21s)
+
+
+node --check tests/backup.test.mjs (0.19s)
+
+
+node --check tests/browser.mjs (0.18s)
+
+
+node --check tests/contract.test.mjs (0.17s)
+
+
+node --check tests/lab.mjs (0.18s)
+
+
+node --check tests/peer.mjs (0.16s)
+
+
+node --check tests/races.mjs (0.17s)
+
+
+node --check tests/replay.test.mjs (0.18s)
+
+
+node --check tests/restore.mjs (0.19s)
+
+
+PASS static module isolation
+
+node --test --test-reporter=tap tests/backup.test.mjs tests/contract.test.mjs tests/replay.test.mjs (0.58s)
+TAP version 13
+# Subtest: unordered profiles yield one canonical file; noncanonical input is rejected
+ok 1 - unordered profiles yield one canonical file; noncanonical input is rejected
+  ---
+  duration_ms: 55.9257
+  type: 'test'
+  ...
+# Subtest: canonical bounded backup roundtrip, with independent head and projection
+ok 2 - canonical bounded backup roundtrip, with independent head and projection
+  ---
+  duration_ms: 20.175
+  type: 'test'
+  ...
+# Subtest: even a recomputed digest cannot legitimize a gap or incompatible format
+ok 3 - even a recomputed digest cannot legitimize a gap or incompatible format
+  ---
+  duration_ms: 36.8656
+  type: 'test'
+  ...
+# Subtest: reservation binds a unique attempt to a versioned, immutable presentation
+ok 4 - reservation binds a unique attempt to a versioned, immutable presentation
+  ---
+  duration_ms: 20.7483
+  type: 'test'
+  ...
+# Subtest: scope separates two profiles, tracks, subjects and skill versions
+ok 5 - scope separates two profiles, tracks, subjects and skill versions
+  ---
+  duration_ms: 0.9044
+  type: 'test'
+  ...
+# Subtest: hint and answer retain attempt and presentation; zero is measured, null is not
+ok 6 - hint and answer retain attempt and presentation; zero is measured, null is not
+  ---
+  duration_ms: 3.4944
+  type: 'test'
+  ...
+# Subtest: reject unknown protocol, raw fields, nested strings and invalid evidence
+ok 7 - reject unknown protocol, raw fields, nested strings and invalid evidence
+  ---
+  duration_ms: 5.1524
+  type: 'test'
+  ...
+# Subtest: predecessor cannot alias reserved IDs and reason must match measurement
+ok 8 - predecessor cannot alias reserved IDs and reason must match measurement
+  ---
+  duration_ms: 4.8603
+  type: 'test'
+  ...
+# Subtest: structured-clone corruption cannot alias JSON null or stall validation
+ok 9 - structured-clone corruption cannot alias JSON null or stall validation
+  ---
+  duration_ms: 34.5753
+  type: 'test'
+  ...
+# Subtest: replay matches incremental and checkpoint + suffix under changed clock
+ok 10 - replay matches incremental and checkpoint + suffix under changed clock
+  ---
+  duration_ms: 10.7676
+  type: 'test'
+  ...
+# Subtest: reject holes, truncation, reorder, collision, valid-looking score edit and altered snapshot
+ok 11 - reject holes, truncation, reorder, collision, valid-looking score edit and altered snapshot
+  ---
+  duration_ms: 14.9187
+  type: 'test'
+  ...
+# Subtest: reject semantic forks even with freshly computed integrity fields
+ok 12 - reject semantic forks even with freshly computed integrity fields
+  ---
+  duration_ms: 9.4598
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 403.1299
+
+python.exe -B tests/browser.py (18.58s)
+present Chrome/159.0.8154.110
+["present: persisted scope discovery", "saved, replayed and checkpoint states equal", "no extra events during rebuild", "damaged projection detected", "bad summary not returned", "summary repaired from verified history", "repair non-JSON projection: object", "repair non-JSON projection: bigint", "corrupt log blocked at last verified sequence", "corrupt journal refuses further writes", "no repair from damaged history", "missing tail detected by independent head", "altered reward reference detected", "abort reservation after event write", "no partial position after abort", "reservation saved, first sequence reused", "present: legacy storage untouched"]
+unassisted Chrome/159.0.8154.110
+["unassisted: persisted scope discovery", "restart before hint: exact independent opportunity", "abort hint after position write", "failed hint not disclosed", "hint persisted", "unassisted: legacy storage untouched"]
+submit Chrome/159.0.8154.110
+["submit: persisted scope discovery", "launch 3: identical hint, question order and source", "reject bypassed hint", "reject false independence", "reject switched question", "cannot displace open attempt", "abort answer at events", "unchanged cursor and log after events", "abort answer at positions", "unchanged cursor and log after positions", "abort answer at meta", "unchanged cursor and log after meta", "no early success when completion notification is lost", "submit: legacy storage untouched"]
+resume Chrome/159.0.8154.110
+["resume: persisted scope discovery", "launch 4: complete answer after lost acknowledgement", "hint and measured zero intact", "lost receipt reread before takeover", "append-only history in local order despite clock rollback", "closed attempt protected", "other scopes initially empty", "per-profile sequence across tracks", "unmeasured is not zero", "two profiles and tracks isolated", "synchronous write failure rejected", "no partial write after synchronous failure", "unique constraint rejects event collision", "failed add rolls back position", "plain independent answer saved on retry", "retry=true, same opportunity=OPPORTUNITY_TAKEN", "conflicting replay refused", "no skipped turn", "no cross-track retry", "intentional next turn linked", "double click returns one result and one reward", "second same-origin window", "second window defaults to read only", "generation transferred", "stale transfer rejected", "old owner may only reread existing receipt", "woken stale owner fenced", "only one simultaneous claimant", "commit-first: 100 verified; committed before transfer=100; fenced=0", "transfer-first: 100 verified; committed before transfer=0; fenced=100", "simultaneous: 100 verified; committed before transfer=50; fenced=50", "synthetic visual path available", "lab does not claim failed save", "lab waits for explicit takeover", "lab displays only a reserved question", "lab awaits commit", "lab acknowledges committed result", "lab reopens without submitting twice", "closed storage does not fall back", "newer database rejected, no reset", "resume: legacy storage untouched"]
+export Chrome/159.0.8154.110
+["export API", "consistent export before concurrent sixth event", "export leaves source writable", "no writer credentials exported"]
+restore Chrome/159.0.8154.110
+["abort during final snapshot verification", "late rollback leaves no partial events or cursor", "interrupted restore: events", "rollback empty: events", "interrupted restore: positions", "rollback empty: positions", "interrupted restore: meta", "rollback empty: meta", "restored into independent database", "identical restore has no second effect", "byte identical re-export", "bad input leaves good copy intact 0", "bad input leaves good copy intact 1", "bad input leaves good copy intact 2"]
+confirm Chrome/159.0.8154.110
+["reopened restored file: all IDs, projections, positions, rewards and seals", "new source continues old attempt without losing hint", "a newer self-export is not a duplicate import", "no overwrite of newer target", "second generation multiorigin roundtrip", "manual export prepared locally", "manual restore in distinct verified space", "manual bad file refused without overwrite"]
+PASS 104 unique checks; 7 separate browser launches
+
+python.exe -B tests/browser.py (21.61s)
+present Edg/159.0.4402.72
+["present: persisted scope discovery", "saved, replayed and checkpoint states equal", "no extra events during rebuild", "damaged projection detected", "bad summary not returned", "summary repaired from verified history", "repair non-JSON projection: object", "repair non-JSON projection: bigint", "corrupt log blocked at last verified sequence", "corrupt journal refuses further writes", "no repair from damaged history", "missing tail detected by independent head", "altered reward reference detected", "abort reservation after event write", "no partial position after abort", "reservation saved, first sequence reused", "present: legacy storage untouched"]
+unassisted Edg/159.0.4402.72
+["unassisted: persisted scope discovery", "restart before hint: exact independent opportunity", "abort hint after position write", "failed hint not disclosed", "hint persisted", "unassisted: legacy storage untouched"]
+submit Edg/159.0.4402.72
+["submit: persisted scope discovery", "launch 3: identical hint, question order and source", "reject bypassed hint", "reject false independence", "reject switched question", "cannot displace open attempt", "abort answer at events", "unchanged cursor and log after events", "abort answer at positions", "unchanged cursor and log after positions", "abort answer at meta", "unchanged cursor and log after meta", "no early success when completion notification is lost", "submit: legacy storage untouched"]
+resume Edg/159.0.4402.72
+["resume: persisted scope discovery", "launch 4: complete answer after lost acknowledgement", "hint and measured zero intact", "lost receipt reread before takeover", "append-only history in local order despite clock rollback", "closed attempt protected", "other scopes initially empty", "per-profile sequence across tracks", "unmeasured is not zero", "two profiles and tracks isolated", "synchronous write failure rejected", "no partial write after synchronous failure", "unique constraint rejects event collision", "failed add rolls back position", "plain independent answer saved on retry", "retry=true, same opportunity=OPPORTUNITY_TAKEN", "conflicting replay refused", "no skipped turn", "no cross-track retry", "intentional next turn linked", "double click returns one result and one reward", "second same-origin window", "second window defaults to read only", "generation transferred", "stale transfer rejected", "old owner may only reread existing receipt", "woken stale owner fenced", "only one simultaneous claimant", "commit-first: 100 verified; committed before transfer=100; fenced=0", "transfer-first: 100 verified; committed before transfer=0; fenced=100", "simultaneous: 100 verified; committed before transfer=50; fenced=50", "synthetic visual path available", "lab does not claim failed save", "lab waits for explicit takeover", "lab displays only a reserved question", "lab awaits commit", "lab acknowledges committed result", "lab reopens without submitting twice", "closed storage does not fall back", "newer database rejected, no reset", "resume: legacy storage untouched"]
+export Edg/159.0.4402.72
+["export API", "consistent export before concurrent sixth event", "export leaves source writable", "no writer credentials exported"]
+restore Edg/159.0.4402.72
+["abort during final snapshot verification", "late rollback leaves no partial events or cursor", "interrupted restore: events", "rollback empty: events", "interrupted restore: positions", "rollback empty: positions", "interrupted restore: meta", "rollback empty: meta", "restored into independent database", "identical restore has no second effect", "byte identical re-export", "bad input leaves good copy intact 0", "bad input leaves good copy intact 1", "bad input leaves good copy intact 2"]
+confirm Edg/159.0.4402.72
+["reopened restored file: all IDs, projections, positions, rewards and seals", "new source continues old attempt without losing hint", "a newer self-export is not a duplicate import", "no overwrite of newer target", "second generation multiorigin roundtrip", "manual export prepared locally", "manual restore in distinct verified space", "manual bad file refused without overwrite"]
+PASS 104 unique checks; 7 separate browser launches
+
+532578310f94acd1ef55c017685b66769a93cb4be3712192c743ef678ce8e599  p2/backup.mjs
+
+28f7b1e043fc8a81319ecc5a0a4267100fb0e8ac3ad894fa28f8f165697b0d53  p2/events.mjs
+
+7b09b9c48468f1a5a41495c2458d8c069b0b1f282ceed2a77f1f72f642ea48eb  p2/replay.mjs
+
+142ad29d65dad1956ddf34ef5bc82d40043054907d8b2e10c7b9cd1f67dc5854  p2/storage.mjs
+
+f2f7498c499593edf8237e0be5b1a9a411b040208cffc57e0b572f43d039094a  tests/audit.mjs
+
+52936a64c9bc7a580ec98f687d301f745a1a697a1ce6674c4209f55bbde56d90  tests/backup.test.mjs
+
+4cb9e661ea4e9f03a50353f2964346419c9de75f7d0cd1947741027cd601fed4  tests/browser.mjs
+
+8bf7e9a8433846bbcf75c77b57a9a9023810296250862788e2b0452933a3f640  tests/contract.test.mjs
+
+e4a768c683c4ca6be3031a96fcde9380c4e29c09ee8f69e1981d26d7383978c4  tests/lab.mjs
+
+e396eead869b7bb4b5aa255af0e8ecec09d5b5a18be0df0200be24bff27db1bf  tests/peer.mjs
+
+0b12a48ed5ab5eb1b47a8176024e971a1f34d9c443dd32fa62ec38748efcc7e3  tests/races.mjs
+
+de003492a3d95ceb10d7e8fb4a7b724438e7dc8b24e64b7c95c8d885b8e606c4  tests/replay.test.mjs
+
+a8b6ac8673c85d938062e772558a1ffd54aa1f790ecc313f1b6bd6f4cf6962f9  tests/restore.mjs
+
+b1409a936e6225afd29a9e9f9941dd19ecb5530ec18b3d59958106dc745b10bd  tests/browser.py
+
+177186c3c225c805305cb103fd70a68d14a2fd544e2a106925ab8e515be68610  tests/verify.py
+
+45595bdb6311c73270607581d9ed60e0ec6836022b0e81faef91aae511795898  tests/lab.html

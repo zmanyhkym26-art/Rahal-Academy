@@ -26,8 +26,13 @@ for path in root.glob('p2/*.mjs'):
     if re.search(r'localStorage|sessionStorage|rahalV1|rahalPortableV1|fetch\(|WebSocket|XMLHttpRequest|sendBeacon|/web/', path.read_text('utf8')):
         raise SystemExit('Unexpected legacy/network reference')
 log.append('PASS static module isolation')
-node = run(['node','--test','tests/contract.test.mjs'])
-if '# pass 5\n' not in node or '# fail 0' not in node: raise SystemExit('Contract count')
+tests = sorted(p.relative_to(root).as_posix() for p in root.glob('tests/*.test.mjs'))
+if not tests: raise SystemExit('No Node tests')
+node = run(['node','--test','--test-reporter=tap',*tests])
+counts = {k:int(v) for k,v in re.findall(r'^# (tests|pass|fail|skipped|todo|cancelled) (\d+)$',node,re.M)}
+if not counts.get('pass') or counts.get('tests') != counts['pass'] or counts.get('fail') != 0:
+    raise SystemExit('Incomplete Node checks')
+print('TAP passed:', counts['pass'])
 browsers = [os.getenv('RAHAL_BROWSER')]
 if '--edge' in sys.argv:
     browsers.append(os.environ.get('RAHAL_EDGE','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'))
@@ -35,10 +40,13 @@ for browser in browsers:
     env = dict(os.environ)
     if browser: env['RAHAL_BROWSER'] = browser
     result = run([sys.executable,'-B','tests/browser.py'],env)
-    if 'PASS 45 unique checks;' not in result: raise SystemExit('Browser count')
+    if not re.search(r'^PASS [1-9]\d* unique checks;',result,re.M): raise SystemExit('Incomplete browser run')
+    for label in ['commit-first: 100 verified','transfer-first: 100 verified','simultaneous: 100 verified',
+                  'restart before hint:', 'same opportunity=OPPORTUNITY_TAKEN','conflicting replay refused']:
+        if label not in result: raise SystemExit('Missing coverage: '+label)
 for path in [*files,root/'tests/browser.py',root/'tests/verify.py',root/'tests/lab.html']:
     log.append(hashlib.sha256(path.read_bytes()).hexdigest()+'  '+path.relative_to(root).as_posix())
 print('PASS baseline + contract + browser(s):',len(browsers))
 if '--record' in sys.argv:
-    with (root/'docs/P2_RESULTS.txt').open('x',encoding='utf8',newline='\n') as target:
+    with (root/'docs/P2_GROUP_A_RESULTS.txt').open('x',encoding='utf8',newline='\n') as target:
         target.write('\n\n'.join(log)+'\n')

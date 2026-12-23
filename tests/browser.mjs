@@ -64,6 +64,13 @@ export async function run(stage, state) {
     check(await journal.resume(c) === null,'no partial position after abort');
     const saved = await journal.append(p);
     check(saved.localSeq === 1 && same(saved.event,p),'reservation saved, first sequence reused');
+    state = {p,saved};
+  } else if (stage === 'unassisted') {
+    const {p,saved} = state;
+    const c = p.context;
+    const beforeHint = await journal.resume(scopes[0]);
+    check(same(beforeHint,saved) && answer(beforeHint.event,1).support === 0,'restart before hint: exact independent opportunity');
+    await journal.takeOver(c,1);
     const h = hint(p,101);
     check(await cut(journal,h,'positions'),'abort hint after position write');
     check(same(await journal.resume(c),saved),'failed hint not disclosed');
@@ -74,7 +81,8 @@ export async function run(stage, state) {
     const {p,h,helped} = state;
     const c = p.context;
     const previous = await journal.resume(scopes[0]);
-    check(same(previous,helped),'launch 2: identical hint, question order and source');
+    check(same(previous,helped),'launch 3: identical hint, question order and source');
+    await journal.takeOver(c,2);
     const a = answer(previous.event,0,90); // reversed wall clock
     await rejects(()=>journal.append(answer(p,1)), 'reject bypassed hint');
     await rejects(()=>journal.append({...a,support:0}), 'reject false independence');
@@ -92,8 +100,10 @@ export async function run(stage, state) {
     const c = p.context;
     const restored = await journal.resume(scopes[0]);
     check(same(restored.event,a) && restored.localSeq === 3 && restored.sourceId === helped.sourceId,
-      'launch 3: complete answer after lost acknowledgement');
+      'launch 4: complete answer after lost acknowledgement');
     check(restored.event.support === 1 && restored.event.score === 0,'hint and measured zero intact');
+    check(same(await journal.append(a),restored),'lost receipt reread before takeover');
+    await journal.takeOver(c,3);
     const history = await journal.history(c);
     check(same(history.map(r=>r.event),[p,h,a]) && same(history.map(r=>r.localSeq),[1,2,3]),
       'append-only history in local order despite clock rollback');
@@ -119,6 +129,19 @@ export async function run(stage, state) {
     const reordered = Object.fromEntries(Object.entries(next.context).reverse());
     const confirmed = await journal.append({...next,context:reordered});
     check(confirmed.localSeq === 2 && confirmed.event.score === 1, 'plain independent answer saved on retry');
+    const repeat = await journal.append(next).then(r=>same(r,confirmed),e=>e.message);
+    const reuse = await journal.append(reserve(other)).then(()=> 'accepted',e=>e.message);
+    check(repeat === true && reuse === 'OPPORTUNITY_TAKEN',`retry=${repeat}, same opportunity=${reuse}`);
+    const reason = op => op.then(()=>false,e=>e.message);
+    check(await reason(journal.append({...next,score:0})) === 'EVENT_CONFLICT','conflicting replay refused');
+    check(await reason(journal.append(reserve({...other,turn:3}))) === 'INVALID_TURN','no skipped turn');
+    check(await reason(journal.append(reserve({...other,turn:2,track:'zh'}))) === 'INVALID_TURN','no cross-track retry');
+    const fresh = await journal.append(reserve({...other,turn:2}));
+    check(fresh.priorAttempt === foreign.event.attemptId,'intentional next turn linked');
+    const retryAnswer = answer(fresh.event,1);
+    const pair = await Promise.all([journal.append(retryAnswer),journal.append(retryAnswer)]);
+    check(same(...pair) && pair[0].localSeq === 4 && confirmed.reward && !pair[0].reward,'double click returns one result and one reward');
+    await (await import('./races.mjs')).races(journal,check);
   }
   journal.close();
   if (stage === 'resume') {
@@ -135,7 +158,10 @@ export async function run(stage, state) {
     try { panel.querySelector('button').click(); await failed.finished; }
     finally { IDBObjectStore.prototype.add = add; }
     check(panel.dataset.stage === 'uncertain' && !panel.textContent.includes('محفوظ'),'lab does not claim failed save');
-    const machine = await lab.mount(panel);
+    const recovery = await lab.mount(panel);
+    check(panel.dataset.stage === 'readonly','lab waits for explicit takeover');
+    panel.querySelector('button').click();
+    const machine = await recovery.transfer;
     check(panel.querySelectorAll('button').length === 2, 'lab displays only a reserved question');
     panel.querySelector('button').click();
     check(panel.dataset.stage === 'saving' && panel.querySelector('button').disabled, 'lab awaits commit');
@@ -145,7 +171,7 @@ export async function run(stage, state) {
     check(panel.dataset.stage === 'saved' && !panel.querySelector('button'), 'lab reopens without submitting twice');
     await rejects(()=>journal.resume(state.p.context), 'closed storage does not fall back');
     const upgraded = await new Promise((resolve,reject)=>{
-      const request = indexedDB.open('rahal.p2.synthetic.journal',2);
+      const request = indexedDB.open('rahal.p2.synthetic.groupA',2);
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
     });

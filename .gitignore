@@ -76,3 +76,6 @@ Thumbs.db
 !/tests/lab.mjs
 !/tests/verify.py
 !/docs/P2_RESULTS.txt
+!/tests/peer.mjs
+!/tests/races.mjs
+!/docs/GROUP_A.md

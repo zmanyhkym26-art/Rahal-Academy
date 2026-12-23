@@ -16,9 +16,13 @@ class Files(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == '/':
             content, kind = b'<!doctype html><meta charset=utf-8><title>Rahal synthetic lab</title>', 'text/html'
+        elif self.path == '/peer':
+            content, kind = b'<!doctype html><script type=module src="/tests/peer.mjs"></script>', 'text/html'
         elif self.path == '/tests/lab.html':
             content, kind = (ROOT/'tests/lab.html').read_bytes(), 'text/html'
-        elif self.path in ('/p2/events.mjs', '/p2/storage.mjs', '/tests/browser.mjs', '/tests/lab.mjs') and (ROOT / self.path[1:]).is_file():
+        elif self.path in ('/p2/events.mjs','/p2/storage.mjs','/p2/replay.mjs','/p2/backup.mjs',
+                           '/tests/browser.mjs','/tests/lab.mjs','/tests/peer.mjs','/tests/races.mjs',
+                           '/tests/audit.mjs','/tests/restore.mjs') and (ROOT / self.path[1:]).is_file():
             content, kind = (ROOT / self.path[1:]).read_bytes(), 'text/javascript'
         else:
             return self.send_error(404)
@@ -32,7 +36,7 @@ class Files(BaseHTTPRequestHandler):
 def call(ws, method, **params):
     ws.send(json.dumps(dict(id=1, method=method, params=params)))
     while True:
-        reply = json.loads(ws.recv(timeout=20))
+        reply = json.loads(ws.recv(timeout=90))
         if reply.get('id') == 1:
             if 'error' in reply: raise RuntimeError(reply['error']['message'])
             return reply['result']
@@ -40,7 +44,7 @@ def call(ws, method, **params):
 def launch(port, profile, stage, state):
     origin = f'http://127.0.0.1:{port}/'
     proc = subprocess.Popen([BROWSER, '--headless=new', '--no-first-run', '--no-default-browser-check',
-        '--disable-background-networking', '--disable-sync', '--disable-extensions', '--disable-component-update',
+        '--disable-popup-blocking', '--disable-background-networking', '--disable-sync', '--disable-extensions', '--disable-component-update',
         '--remote-debugging-port=0', '--user-data-dir='+profile, origin], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         deadline = time.monotonic()+20
@@ -85,11 +89,12 @@ if __name__ == '__main__':
         threading.Thread(target=server.serve_forever,daemon=True).start()
         state, checks = None, []
         try:
-            for phase in ('present','submit','resume'):
+            phases = ('present','unassisted','submit','resume')
+            for phase in phases:
                 result = launch(server.server_port,profile,phase,state)
                 checks.extend(result['passed'])
                 state = result['state']
         finally:
             server.shutdown()
     if not checks or len(checks)!=len(set(checks)): raise AssertionError('invalid browser evidence')
-    print('PASS',len(checks),'unique checks; 3 separate browser launches')
+    print('PASS',len(checks),'unique checks;',len(phases),'separate browser launches')

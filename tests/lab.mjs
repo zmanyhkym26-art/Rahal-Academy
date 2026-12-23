@@ -22,28 +22,47 @@ export async function mount(panel) {
   let journal;
   try {
     journal = await openJournal();
-    const row = await journal.resume(context) ?? await journal.append(reserve(context));
-    if (row.event.type === 'answered') {
-      saved(row);
-      journal.close();
-      return;
-    }
-    show('open','اختبار اصطناعي: اختر المربع');
-    const machine = {};
-    for (const id of row.event.context.order) {
-      const button = document.createElement('button');
-      button.textContent = id === 2 ? 'مربع □' : 'دائرة ○';
-      button.onclick = () => {
-        if (panel.dataset.stage !== 'open') return;
-        panel.dataset.stage = 'saving';
-        status.textContent = 'جارٍ الحفظ…';
-        panel.querySelectorAll('button').forEach(b => { b.disabled = true; });
-        machine.finished = journal.append(answer(row.event, Number(id === 2)))
-          .then(saved, uncertain).finally(journal.close);
+    const existing = await journal.resume(context);
+    const owner = await journal.ownership(context);
+    if (!owner.writable && existing?.event.type !== 'answered') {
+      show('readonly','هذه الجلسة للقراءة فقط.');
+      const control = document.createElement('button');
+      const pending = {};
+      control.textContent = 'استلام الكتابة هنا';
+      control.onclick = () => {
+        control.disabled = true;
+        pending.transfer = journal.takeOver(context,owner.generation).then(display).catch(() => {
+          journal.close(); uncertain();
+        });
       };
-      panel.append(button);
+      panel.append(control);
+      return pending;
     }
-    return machine;
+    return await display();
+    async function display() {
+      const row = await journal.resume(context) ?? await journal.append(reserve(context));
+      if (row.event.type === 'answered') {
+        saved(row);
+        journal.close();
+        return;
+      }
+      show('open','اختبار اصطناعي: اختر المربع');
+      const machine = {};
+      for (const id of row.event.context.order) {
+        const button = document.createElement('button');
+        button.textContent = id === 2 ? 'مربع □' : 'دائرة ○';
+        button.onclick = () => {
+          if (panel.dataset.stage !== 'open') return;
+          panel.dataset.stage = 'saving';
+          status.textContent = 'جارٍ الحفظ…';
+          panel.querySelectorAll('button').forEach(b => { b.disabled = true; });
+          machine.finished = journal.append(answer(row.event, Number(id === 2)))
+            .then(saved, uncertain).finally(journal.close);
+        };
+        panel.append(button);
+      }
+      return machine;
+    }
   } catch {
     journal?.close();
     uncertain();

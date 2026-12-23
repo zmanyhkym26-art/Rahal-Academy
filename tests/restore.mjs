@@ -1,6 +1,7 @@
 import {example,reserve,hint,answer} from '../p2/events.mjs';
 import * as storage from '../p2/storage.mjs';
-import {decode} from '../p2/backup.mjs';
+import {decode,encode} from '../p2/backup.mjs';
+import {fixture} from './volume.mjs';
 import {equal} from '../p2/replay.mjs';
 
 async function interrupt(text,space,target) {
@@ -18,6 +19,52 @@ async function interrupt(text,space,target) {
   try { await storage.restoreBackup(text,space); return false; }
   catch(e) { return aborted && e.name==='AbortError'; }
   finally { proto.add=add; }
+}
+async function pages(check) {
+  const [tiny]=fixture(false,2);
+  tiny.rows.pop();
+  const {rebuild}=await import('../p2/replay.mjs');
+  tiny.state=rebuild(tiny.rows);
+  check(await interrupt(await encode([tiny]),crypto.randomUUID(),'events'),'abort on last request preserves AbortError');
+  const entries=fixture(true,300), file=await encode(entries), space=crypto.randomUUID();
+  const store=IDBObjectStore.prototype, index=IDBIndex.prototype;
+  const add=store.add, getAll=index.getAll;
+  let pending=0, high=0, count=0, width=0;
+  store.add=function(...args) {
+    const req=add.apply(this,args);
+    if(this.name==='events' && this.transaction.db.name.endsWith(space)) {
+      high=Math.max(high,++pending);
+      req.addEventListener('success',()=>{
+        pending--;
+        if(++count===257) this.transaction.abort();
+      });
+    }
+    return req;
+  };
+  try {
+    check(await storage.restoreBackup(file,space).then(()=>false,e=>e.name==='AbortError'&&count===257),
+      'compact import aborted in second page');
+  } finally {store.add=add;}
+  index.getAll=function(...args) {
+    if(this.name==='sequence') width=Math.max(width,args[1]??Infinity);
+    return getAll.apply(this,args);
+  };
+  try {
+    const copy=await storage.openJournal(space);
+    try {
+      check((await copy.scopes()).length===0,'no cursor after page abort');
+      check((await storage.restoreBackup(file,space)).count===660 && await copy.exportBackup()===file,
+        'atomic retry after page abort matches full file');
+      check((await storage.restoreBackup(file,space)).repeated,'compact repeat matches original digest');
+      check(high>0 && high<=256 && width>0 && width<=256,`bounded events: pending=${high}, read=${width}`);
+    } finally {copy.close();}
+  } finally { index.getAll=getAll; }
+  const old=await encode(entries,1);
+  const box=document.createElement('div');
+  const {backupTools}=await import('./lab.mjs');
+  const ui=backupTools(box,space);
+  await ui.restore(new File([old],'old.json'));
+  check(box.dataset.stage==='verified','legacy file above compact threshold verifies in lab');
 }
 export async function run(stage,state) {
   const passed=[];
@@ -44,6 +91,7 @@ export async function run(stage,state) {
   const pending=heads.find(e=>e.type==='hinted');
   const space=state.space ?? crypto.randomUUID();
   if(stage==='restore') {
+    await pages(check);
     // The second enumeration is inside the final verification, after all adds.
     const proto=IDBObjectStore.prototype, getKeys=proto.getAllKeys;
     let reads=0, lateAbort=false;

@@ -1,0 +1,21 @@
+Reference 2f50bdd8, before the turn fix (tests/turns.mjs, first expected rejection)
+Error: {"key":"skill","write":"accepted","reward":true,"replay":"accepted","restore":"accepted"}
+
+Reference 2f50bdd8, node tests/volume.mjs (expected exit 1)
+{"attempts":10000,"events":22000,"hints":true,"legacyBodyBytes":19508428,"limit":16777216,"error":"BACKUP_SIZE","processPeakRSSKiB":212652}
+{"attempts":10000,"events":20000,"hints":false,"legacyBodyBytes":17742704,"limit":16777216,"error":"BACKUP_SIZE","processPeakRSSKiB":335308}
+
+Before changing the backup codec, python -B tests/browser.py --scale (expected exit 1)
+bulk-export Chrome/159.0.8154.110
+Error: BACKUP_SIZE
+    at bounded (http://loopback/p2/backup.mjs:12:11)
+    at encode (http://loopback/p2/backup.mjs:44:3)
+    at Object.exportBackup (http://loopback/p2/storage.mjs:175:14)
+    at async measure (http://loopback/tests/scale.mjs:32:20)
+    at async Module.run (http://loopback/tests/scale.mjs:41:18)
+
+Incremental browser checks before bounded scheduling and legacy UI correction:
+Error: bounded events: pending=660, read=Infinity
+Error: legacy file above compact threshold verifies in lab
+Intermediate regression during cancellation at page boundary:
+Error: interrupted restore: events

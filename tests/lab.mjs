@@ -43,7 +43,7 @@ export function backupTools(box,space) {
       const text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
       const result=await restoreBackup(text);
       copy=await openJournal(result.space);
-      if (await copy.exportBackup()!==text) throw Error('RESTORE_MISMATCH');
+      if (await copy.exportBackup(result.version)!==text) throw Error('RESTORE_MISMATCH');
       message('verified',`تطابقت ${result.count} أحداث بعد الاستعادة. المساحة: ${result.space}`);
       return result;
     } catch { message('rejected','لم تتأكد الاستعادة؛ لم يُستبدل السجل الأصلي.'); }

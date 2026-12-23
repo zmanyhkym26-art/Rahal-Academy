@@ -56,7 +56,10 @@ export function checkTransition(event,prior) {
 
 // Mutates only the caller's isolated projection. No clock, random IDs or external effects.
 export function advance(state,input,sourceId,priorAttempt) {
-  const event = validate(input), c = event.context;
+  return applyValidated(state,validate(input),sourceId,priorAttempt);
+}
+function applyValidated(state,event,sourceId,priorAttempt) {
+  const c = event.context;
   if (c.profileId !== state.profileId || !isId(sourceId)) throw Error('INVALID_SOURCE');
   const position = canonical(scope(c)), key = canonical(skillKey(c));
   checkTransition(event,state.positions[position]);
@@ -84,11 +87,18 @@ export function advance(state,input,sourceId,priorAttempt) {
 // Prefix verification is deliberate: cached snapshots never override history.
 export function rebuild(rows,expected,checkpoint) {
   if (!Array.isArray(rows) || !rows.length) throw Error('EMPTY_HISTORY');
-  let state = empty(rows[0].event.context.profileId);
+  const verifier=reader(rows[0].event.context.profileId,checkpoint);
+  for(const row of rows) verifier.accept(row);
+  return verifier.finish(expected);
+}
+
+// Keep verification state across bounded IDB pages, including turns spanning a boundary.
+export function reader(profileId,checkpoint) {
+  let state = empty(profileId), verified=0;
   const ids = new Set(), attempts = new Set(), presentations = new Set(), turns = new Map();
   const cut = checkpoint?.head?.localSeq;
-  if (checkpoint !== undefined && !(Number.isSafeInteger(cut) && cut>0 && cut<=rows.length)) throw Error('BAD_SNAPSHOT');
-  for (const row of rows) {
+  if (checkpoint !== undefined && !(Number.isSafeInteger(cut) && cut>0)) throw Error('BAD_SNAPSHOT');
+  function accept(row) {
     try {
       const e = validate(row.event), c = e.context;
       if (ids.has(e.eventId)) throw Error('DUPLICATE_EVENT');
@@ -102,23 +112,29 @@ export function rebuild(rows,expected,checkpoint) {
           prior = retryLink(c,turns.get(turnKey(c.turn-1)));
         }
       }
-      const calculated = advance(state,e,row.sourceId,prior);
+      const calculated = applyValidated(state,e,row.sourceId,prior);
       if (!equal(calculated,row)) throw Error('BROKEN_CHAIN');
       turns.set(turnKey(c.turn),e);
       if (cut === row.localSeq) {
         if (!equal(state,checkpoint)) throw Error('BAD_SNAPSHOT');
         state = structuredClone(checkpoint);
       }
+      verified++;
+      return calculated;
     } catch (cause) {
       const error = new Error('CORRUPT_HISTORY: '+cause.message);
-      error.lastVerified = ids.size ? Math.max(0,rows.indexOf(row)) : 0;
+      error.lastVerified = verified;
       throw error;
     }
   }
-  if (expected !== undefined && !equal(state.head,expected)) {
-    const error = Error('HEAD_MISMATCH');
-    error.lastVerified = state.head.localSeq;
-    throw error;
+  function finish(expected) {
+    if (cut>verified) throw Error('BAD_SNAPSHOT');
+    if (expected !== undefined && !equal(state.head,expected)) {
+      const error = Error('HEAD_MISMATCH');
+      error.lastVerified = verified;
+      throw error;
+    }
+    return state;
   }
-  return state;
+  return {accept,finish};
 }

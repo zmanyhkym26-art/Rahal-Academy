@@ -87,3 +87,8 @@ Thumbs.db
 !/tests/restore.mjs
 !/docs/P2_GROUP_A_RESULTS.txt
 !/tests/turns.mjs
+!/tests/volume.mjs
+!/tests/scale.mjs
+!/tests/compact.test.mjs
+!/docs/P2_A_RED.txt
+!/docs/P2_A_FIX_RESULTS.txt

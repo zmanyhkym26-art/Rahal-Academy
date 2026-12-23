@@ -1,6 +1,6 @@
 # رحّال | Rahal Academy
 
-**فرع `feature/p2-storage-core` — للمراجعة المحلية حتى P2-06.** [دليل المجموعة أ](docs/GROUP_A.md) · [نتائج التشغيل الحالية](docs/P2_GROUP_A_RESULTS.txt) · [النتائج السابقة حتى P2-03](docs/P2_RESULTS.txt). ابدأ من جذر النسخة المفكوكة بـ `python -B tests/verify.py`. لا يرتبط المختبر بالتطبيق الأساسي أدناه.
+**فرع `feature/p2-storage-core` — للمراجعة المحلية حتى P2-06.** [دليل التصحيح](docs/GROUP_A.md) · [قبل التصحيح](docs/P2_A_RED.txt) · [بعد التصحيح](docs/P2_A_FIX_RESULTS.txt) · [المرجع السابق](docs/P2_GROUP_A_RESULTS.txt) · [حتى P2-03](docs/P2_RESULTS.txt). من جذر النسخة المفكوكة: `python -B tests/verify.py --scale --edge` أو احذف `--edge` لاختبار Chrome فقط. لا يرتبط المختبر بالتطبيق الأساسي أدناه.
 
 تطبيق ويب بواجهة عربية لتعلّم الإنجليزية والصينية. هذه نسخة التطوير المصححة للمرحلة الأولى، وليست الموقع المنشور أو الحزمة المحمولة.
 
@@ -20,7 +20,7 @@ python -m http.server 8080 --bind 127.0.0.1 --directory web
 
 ## المراجع
 
-- [الخطة الرئيسية 1.5](docs/RAHAL_MASTER_PLAN.md)
+- [الخطة الرئيسية 1.6](docs/RAHAL_MASTER_PLAN.md)
 - [سجل القرارات](docs/RAHAL_PROJECT_LOG.md)
 - [خطة المرحلة الثانية — إذن محدود حتى P2-06](docs/RAHAL_PHASE_02_PLAN.md)
 

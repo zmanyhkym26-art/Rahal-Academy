@@ -22,7 +22,7 @@ class Files(BaseHTTPRequestHandler):
             content, kind = (ROOT/'tests/lab.html').read_bytes(), 'text/html'
         elif self.path in ('/p2/events.mjs','/p2/storage.mjs','/p2/replay.mjs','/p2/backup.mjs',
                            '/tests/browser.mjs','/tests/lab.mjs','/tests/peer.mjs','/tests/races.mjs',
-                           '/tests/audit.mjs','/tests/turns.mjs','/tests/restore.mjs') and (ROOT / self.path[1:]).is_file():
+                           '/tests/audit.mjs','/tests/scale.mjs','/tests/volume.mjs','/tests/turns.mjs','/tests/restore.mjs') and (ROOT / self.path[1:]).is_file():
             content, kind = (ROOT / self.path[1:]).read_bytes(), 'text/javascript'
         else:
             return self.send_error(404)
@@ -36,14 +36,14 @@ class Files(BaseHTTPRequestHandler):
 def call(ws, method, **params):
     ws.send(json.dumps(dict(id=1, method=method, params=params)))
     while True:
-        reply = json.loads(ws.recv(timeout=90))
+        reply = json.loads(ws.recv(timeout=240))
         if reply.get('id') == 1:
             if 'error' in reply: raise RuntimeError(reply['error']['message'])
             return reply['result']
 
 def launch(port, profile, stage, state):
     origin = f'http://127.0.0.1:{port}/'
-    proc = subprocess.Popen([BROWSER, '--headless=new', '--no-first-run', '--no-default-browser-check',
+    proc = subprocess.Popen([BROWSER, '--headless=new', '--enable-precise-memory-info', '--no-first-run', '--no-default-browser-check',
         '--disable-popup-blocking', '--disable-background-networking', '--disable-sync', '--disable-extensions', '--disable-component-update',
         '--remote-debugging-port=0', '--user-data-dir='+profile, origin], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
@@ -56,14 +56,14 @@ def launch(port, profile, stage, state):
                 break
             except (OSError, StopIteration, ValueError, IndexError): time.sleep(.1)
         else: raise TimeoutError('isolated browser did not start')
-        with connect(tab['webSocketDebuggerUrl'],open_timeout=5,close_timeout=2) as ws:
+        with connect(tab['webSocketDebuggerUrl'],open_timeout=5,close_timeout=2,max_size=24*1024*1024) as ws:
             print(stage,call(ws,'Browser.getVersion')['product'],flush=True)
             while time.monotonic() < deadline:
                 ready = call(ws,'Runtime.evaluate',expression="location.href === " + json.dumps(origin) + " && document.readyState === 'complete'")
                 if ready['result'].get('value'): break
                 time.sleep(.05)
             else: raise TimeoutError('lab page not loaded')
-            module = 'restore' if stage in ('export','restore','confirm') else 'browser'
+            module = 'scale' if stage.startswith('bulk-') else 'restore' if stage in ('export','restore','confirm') else 'browser'
             expr = "import('/tests/%s.mjs').then(m=>m.run(%s,%s))" % (module,json.dumps(stage),json.dumps(state))
             result = call(ws,'Runtime.evaluate',expression=expr,awaitPromise=True,returnByValue=True)
             if 'exceptionDetails' in result:
@@ -93,8 +93,9 @@ if __name__ == '__main__':
         try:
             recovery = ('export','restore','confirm')
             phases = recovery if '--recovery' in sys.argv else ('present','unassisted','submit','resume',*recovery)
+            if '--scale' in sys.argv: phases=('bulk-export','bulk-restore','bulk-confirm')
             for phase in phases:
-                if phase=='restore':
+                if phase in ('restore','bulk-restore'):
                     if not isinstance(state,dict) or not isinstance(state.get('file'),str):
                         raise RuntimeError('missing export')
                     # New browser profile: the external file is the only input, not the first IDB.

@@ -8,7 +8,7 @@ log = []
 def run(args, env=None):
     t = time.monotonic()
     proc = subprocess.run(args, cwd=root, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                          env=env, encoding='utf-8', errors='replace', timeout=120)
+                          env=env, encoding='utf-8', errors='replace', timeout=600 if '--scale' in sys.argv else 120)
     if proc.returncode:
         raise SystemExit(proc.stdout)
     text = proc.stdout.replace(str(root),'[root]').strip()
@@ -33,6 +33,9 @@ counts = {k:int(v) for k,v in re.findall(r'^# (tests|pass|fail|skipped|todo|canc
 if not counts.get('pass') or counts.get('tests') != counts['pass'] or counts.get('fail') != 0:
     raise SystemExit('Incomplete Node checks')
 print('TAP passed:', counts['pass'])
+if '--scale' in sys.argv:
+    volume = run(['node','tests/volume.mjs'])
+    if volume.count('"allRowsAndCheckpoints":true')!=2: raise SystemExit('Incomplete volume checks')
 browsers = [os.getenv('RAHAL_BROWSER')]
 if '--edge' in sys.argv:
     browsers.append(os.environ.get('RAHAL_EDGE','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'))
@@ -46,11 +49,18 @@ for browser in browsers:
                   'summary repaired from verified history','corrupt journal refuses further writes',
                   'interrupted restore: events','rollback empty: meta','second generation multiorigin roundtrip',
                   'manual bad file refused without overwrite','invalid turn leaves original intact: skillVersion',
-                  'same family form and item variants survive replay and restore']:
+                  'same family form and item variants survive replay and restore','bounded events:',
+                  'compact import aborted in second page','legacy file above compact threshold verifies in lab']:
         if label not in result: raise SystemExit('Missing coverage: '+label)
+    if '--scale' in sys.argv:
+        bulk = run([sys.executable,'-B','tests/browser.py','--scale'],env)
+        for label in ['bulk-export.export:', 'bulk-restore.restore:', 'bulk-confirm.appendAt11001:',
+                      '10000 attempts: 22000 rows, 4 cursors, summaries and bytes identical after restart']:
+            if label not in bulk: raise SystemExit('Missing scale check: '+label)
 for path in [*files,root/'tests/browser.py',root/'tests/verify.py',root/'tests/lab.html']:
     log.append(hashlib.sha256(path.read_bytes()).hexdigest()+'  '+path.relative_to(root).as_posix())
 print('PASS baseline + contract + browser(s):',len(browsers))
 if '--record' in sys.argv:
-    with (root/'docs/P2_GROUP_A_RESULTS.txt').open('x',encoding='utf8',newline='\n') as target:
+    if '--scale' not in sys.argv: raise SystemExit('Recording requires --scale')
+    with (root/'docs/P2_A_FIX_RESULTS.txt').open('x',encoding='utf8',newline='\n') as target:
         target.write('\n\n'.join(log)+'\n')

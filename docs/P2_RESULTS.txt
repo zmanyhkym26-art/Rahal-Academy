@@ -1,0 +1,97 @@
+node -v (0.09s)
+v20.15.1
+
+python.exe --version (0.07s)
+Python 3.14.9
+
+node check.cjs (0.43s)
+PASS - assets, curriculum, progress thresholds, languages, demo storage isolation
+PASS - bilingual report, empty/demo/full records, zero vs missing, next steps, read-only dialog
+
+node --check p2/events.mjs (0.16s)
+
+
+node --check p2/storage.mjs (0.14s)
+
+
+node --check tests/browser.mjs (0.18s)
+
+
+node --check tests/contract.test.mjs (0.19s)
+
+
+node --check tests/lab.mjs (0.18s)
+
+
+PASS static module isolation
+
+node --test tests/contract.test.mjs (0.37s)
+TAP version 13
+# Subtest: reservation binds a unique attempt to a versioned, immutable presentation
+ok 1 - reservation binds a unique attempt to a versioned, immutable presentation
+  ---
+  duration_ms: 20.8366
+  ...
+# Subtest: scope separates two profiles, tracks, subjects and skill versions
+ok 2 - scope separates two profiles, tracks, subjects and skill versions
+  ---
+  duration_ms: 1.8294
+  ...
+# Subtest: hint and answer retain attempt and presentation; zero is measured, null is not
+ok 3 - hint and answer retain attempt and presentation; zero is measured, null is not
+  ---
+  duration_ms: 2.8338
+  ...
+# Subtest: reject unknown protocol, raw fields, nested strings and invalid evidence
+ok 4 - reject unknown protocol, raw fields, nested strings and invalid evidence
+  ---
+  duration_ms: 4.1171
+  ...
+# Subtest: predecessor cannot alias reserved IDs and reason must match measurement
+ok 5 - predecessor cannot alias reserved IDs and reason must match measurement
+  ---
+  duration_ms: 4.1233
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 239.2451
+
+python.exe -B tests/browser.py (5.04s)
+present Chrome/159.0.8154.110
+["present: persisted scope discovery", "abort reservation after event write", "no partial position after abort", "reservation saved, first sequence reused", "abort hint after position write", "failed hint not disclosed", "hint persisted", "present: legacy storage untouched"]
+submit Chrome/159.0.8154.110
+["submit: persisted scope discovery", "launch 2: identical hint, question order and source", "reject bypassed hint", "reject false independence", "reject switched question", "cannot displace open attempt", "abort answer at events", "unchanged cursor and log after events", "abort answer at positions", "unchanged cursor and log after positions", "abort answer at meta", "unchanged cursor and log after meta", "no early success when completion notification is lost", "submit: legacy storage untouched"]
+resume Chrome/159.0.8154.110
+["resume: persisted scope discovery", "launch 3: complete answer after lost acknowledgement", "hint and measured zero intact", "append-only history in local order despite clock rollback", "closed attempt protected", "other scopes initially empty", "per-profile sequence across tracks", "unmeasured is not zero", "two profiles and tracks isolated", "synchronous write failure rejected", "no partial write after synchronous failure", "unique constraint rejects event collision", "failed add rolls back position", "plain independent answer saved on retry", "synthetic visual path available", "lab does not claim failed save", "lab displays only a reserved question", "lab awaits commit", "lab acknowledges committed result", "lab reopens without submitting twice", "closed storage does not fall back", "newer database rejected, no reset", "resume: legacy storage untouched"]
+PASS 45 unique checks; 3 separate browser launches
+
+python.exe -B tests/browser.py (7.83s)
+present Edg/159.0.4402.72
+["present: persisted scope discovery", "abort reservation after event write", "no partial position after abort", "reservation saved, first sequence reused", "abort hint after position write", "failed hint not disclosed", "hint persisted", "present: legacy storage untouched"]
+submit Edg/159.0.4402.72
+["submit: persisted scope discovery", "launch 2: identical hint, question order and source", "reject bypassed hint", "reject false independence", "reject switched question", "cannot displace open attempt", "abort answer at events", "unchanged cursor and log after events", "abort answer at positions", "unchanged cursor and log after positions", "abort answer at meta", "unchanged cursor and log after meta", "no early success when completion notification is lost", "submit: legacy storage untouched"]
+resume Edg/159.0.4402.72
+["resume: persisted scope discovery", "launch 3: complete answer after lost acknowledgement", "hint and measured zero intact", "append-only history in local order despite clock rollback", "closed attempt protected", "other scopes initially empty", "per-profile sequence across tracks", "unmeasured is not zero", "two profiles and tracks isolated", "synchronous write failure rejected", "no partial write after synchronous failure", "unique constraint rejects event collision", "failed add rolls back position", "plain independent answer saved on retry", "synthetic visual path available", "lab does not claim failed save", "lab displays only a reserved question", "lab awaits commit", "lab acknowledges committed result", "lab reopens without submitting twice", "closed storage does not fall back", "newer database rejected, no reset", "resume: legacy storage untouched"]
+PASS 45 unique checks; 3 separate browser launches
+
+28f7b1e043fc8a81319ecc5a0a4267100fb0e8ac3ad894fa28f8f165697b0d53  p2/events.mjs
+
+f4fdda4869b90c0685886ee4368c4dd1a174fc5d23193cf338f732e9809afba1  p2/storage.mjs
+
+06268aec865f6bf7edc2484b5e45a145b080b76a1bfdd80f23d05b42fda3a6e0  tests/browser.mjs
+
+8bf7e9a8433846bbcf75c77b57a9a9023810296250862788e2b0452933a3f640  tests/contract.test.mjs
+
+3c95e980aa37cc22c0f1eeee5ed830ff2819b5133d9dcf56567138a6bbbb262c  tests/lab.mjs
+
+05e3c5481440ff359b53bb7f61c41658102a51a2c92d769378a2db6d347c9226  tests/browser.py
+
+6f117f051709bb1a253db4869dd1ee6274ebd089dad63014755b54c2154a2cf5  tests/verify.py
+
+41d788e0a78c32fc39496c4aa73bbfb4b6919ad13219907a4d32f884eded3886  tests/lab.html

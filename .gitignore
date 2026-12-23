@@ -69,3 +69,10 @@ Thumbs.db
 /tests/*
 !/tests/contract.test.mjs
 !/docs/STORAGE_CORE.md
+!/p2/storage.mjs
+!/tests/browser.py
+!/tests/browser.mjs
+!/tests/lab.html
+!/tests/lab.mjs
+!/tests/verify.py
+!/docs/P2_RESULTS.txt

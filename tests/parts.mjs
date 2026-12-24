@@ -26,6 +26,29 @@ export async function run() {
   check(!!next&&first!==next,'manual independent restore');
   await tools.restore(new File(['oops'],'bad.rah'));
   check(box.dataset.stage==='rejected' && (await tools.prepare()).size===download.size,'manual bad file keeps active source');
+  const sacrificial=await importRows(trace(c,65));
+  try {
+    const archive=await sacrificial.exportParts(), space=crypto.randomUUID();
+    const proto=IDBObjectStore.prototype, put=proto.put;
+    let cancelled=false;
+    proto.put=function(...args) {
+      const r=put.apply(this,args);
+      if(this.name==='meta' && args[0]==='active' && args[1]==='status' && this.transaction.db.name.endsWith(space))
+        r.addEventListener('success',()=>{cancelled=true;this.transaction.abort();});
+      return r;
+    };
+    try {check(await refused(()=>api.restoreParts(archive,space)) && cancelled,'abort after activation request');}
+    finally {proto.put=put;}
+    check(await refused(()=>openSegments(space),'INCOMPLETE'),'activation rollback keeps staging inaccessible');
+    check((await sacrificial.exportParts()).index===archive.index,'activation rollback leaves source intact');
+  } finally {sacrificial.close();}
+  // This malformed index must fail the depth budget *before* parsing.
+  const malformed='{"label":" ] ] ] ] ","other":'+ '['.repeat(9)+'0'+']'.repeat(9)+'}';
+  const parse=JSON.parse;
+  let parsed=false;
+  JSON.parse=function(text,...args) {if(text===malformed) parsed=true;return parse.call(this,text,...args);};
+  try {check(await refused(()=>api.restoreParts({index:malformed,parts:[]}),'INVALID_ARCHIVE') && !parsed,'reject excess depth before JSON.parse');}
+  finally {JSON.parse=parse;}
   const legacy=await original(c,30001);
   try {
     check(await refused(()=>legacy.exportBackup(),'EXPORT_LIMIT'),'legacy single file refuses overflow');

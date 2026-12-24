@@ -101,4 +101,5 @@ Thumbs.db
 !/tests/parts.mjs
 !/docs/STORAGE_SCALE.md
 !/docs/SCALE_RESULTS.txt
+!/docs/SCALE_FINAL.txt
 !/tests/transfer.mjs

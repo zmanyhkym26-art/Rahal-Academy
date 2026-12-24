@@ -12,12 +12,15 @@ async function hash(part) {
 function safeIndex(text) {
   check(typeof text==='string' && text.length<=INDEX_LIMIT && !/[^ -~]/.test(text));
   // No string in the manifest needs escaping. Keep hostile nesting out of JSON.parse.
-  let depth=0;
+  let depth=0, quoted=false;
   for(const c of text) {
-    if(c==='[' || c==='{') check(++depth<=8);
-    if(c===']' || c==='}') depth--;
     check(c!=='\\');
+    if(c==='"') quoted=!quoted;
+    if(quoted) continue;
+    if(c==='[' || c==='{') check(++depth<=8);
+    if(c===']' || c==='}') check(--depth>=0);
   }
+  check(!quoted && depth===0);
   const {body,seal}=JSON.parse(text);
   check(body?.format==='rahal-parts' && body.version===3 && typeof seal==='string' && hashPattern.test(seal));
   const {format,version,count,heads,blocks}=body;

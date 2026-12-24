@@ -67,6 +67,8 @@ for browser in browsers:
                       'malformed ownership leaves both handles healthy', 'malformed takeOver leaves both handles healthy',
                       'bad input not corruption', 'save detects fresh', 'save detects state', 'full before export',
                       'old page detected with concurrent learning at 30k','no partially visible journal',
+                      'abort after activation request','activation rollback keeps staging inaccessible',
+                      'activation rollback leaves source intact','reject excess depth before JSON.parse',
                       '30001st event retained','refuse order','refuse duplicate','refuse missing','refuse damaged',
                       'v1 import byte-identical','v2 import byte-identical']:
             if label not in new+parts: raise SystemExit('Missing incremental check: '+label)
@@ -75,5 +77,5 @@ for path in [*files,root/'tests/browser.py',root/'tests/verify.py',root/'tests/m
 print('PASS baseline + contract + browser(s):',len(browsers))
 if '--record' in sys.argv:
     if '--scale' not in sys.argv: raise SystemExit('Recording requires --scale')
-    with (root/'docs/SCALE_RESULTS.txt').open('x',encoding='utf8',newline='\n') as target:
+    with (root/'docs/SCALE_FINAL.txt').open('x',encoding='utf8',newline='\n') as target:
         target.write('\n\n'.join(log)+'\n')

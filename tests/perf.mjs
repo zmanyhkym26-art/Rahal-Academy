@@ -12,7 +12,7 @@ export function *trace(c,count) {
     if(state.head.localSeq<count) yield advance(state,answer(p,0),source,null);
   }
 }
-async function original(c,count) {
+export async function original(c,count) {
   const id=crypto.randomUUID(), j=await openJournal(id);
   const rows=[...trace(c,count)], {rebuild}=await import('../p2/replay.mjs');
   const state=rebuild(rows);

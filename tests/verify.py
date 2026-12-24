@@ -36,6 +36,9 @@ print('TAP passed:', counts['pass'])
 if '--scale' in sys.argv:
     volume = run(['node','tests/volume.mjs'])
     if volume.count('"allRowsAndCheckpoints":true')!=2: raise SystemExit('Incomplete volume checks')
+    perf = run([sys.executable,'-B','tests/measure.py','strict','20'])
+    for size in (100,1000,5000,10000,30000):
+        if f'"size": {size}, "end": {size+40},' not in perf: raise SystemExit('Missing timing: '+str(size))
 browsers = [os.getenv('RAHAL_BROWSER')]
 if '--edge' in sys.argv:
     browsers.append(os.environ.get('RAHAL_EDGE','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'))
@@ -57,10 +60,20 @@ for browser in browsers:
         for label in ['bulk-export.export:', 'bulk-restore.restore:', 'bulk-confirm.appendAt11001:',
                       '10000 attempts: 22000 rows, 4 cursors, summaries and bytes identical after restart']:
             if label not in bulk: raise SystemExit('Missing scale check: '+label)
-for path in [*files,root/'tests/browser.py',root/'tests/verify.py',root/'tests/lab.html']:
+        new = run([sys.executable,'-B','tests/browser.py','--strict'],env)
+        parts = run([sys.executable,'-B','tests/browser.py','--parts'],env)
+        for label in ['detectionMs=', 'real windows both quarantined', 'one receipt and reward',
+                      'retry quarantine after abort fences cached writer', 'diagnostic abort cannot roll back fence',
+                      'malformed ownership leaves both handles healthy', 'malformed takeOver leaves both handles healthy',
+                      'bad input not corruption', 'save detects fresh', 'save detects state', 'full before export',
+                      'old page detected with concurrent learning at 30k','no partially visible journal',
+                      '30001st event retained','refuse order','refuse duplicate','refuse missing','refuse damaged',
+                      'v1 import byte-identical','v2 import byte-identical']:
+            if label not in new+parts: raise SystemExit('Missing incremental check: '+label)
+for path in [*files,root/'tests/browser.py',root/'tests/verify.py',root/'tests/measure.py',root/'tests/lab.html']:
     log.append(hashlib.sha256(path.read_bytes()).hexdigest()+'  '+path.relative_to(root).as_posix())
 print('PASS baseline + contract + browser(s):',len(browsers))
 if '--record' in sys.argv:
     if '--scale' not in sys.argv: raise SystemExit('Recording requires --scale')
-    with (root/'docs/P2_A_FIX_RESULTS.txt').open('x',encoding='utf8',newline='\n') as target:
+    with (root/'docs/SCALE_RESULTS.txt').open('x',encoding='utf8',newline='\n') as target:
         target.write('\n\n'.join(log)+'\n')

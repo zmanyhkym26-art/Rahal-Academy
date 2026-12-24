@@ -22,7 +22,7 @@ class Files(BaseHTTPRequestHandler):
             content, kind = (ROOT/'tests/lab.html').read_bytes(), 'text/html'
         elif self.path in ('/p2/events.mjs','/p2/storage.mjs','/p2/replay.mjs','/p2/backup.mjs','/p2/segments.mjs','/p2/parts.mjs',
                            '/tests/browser.mjs','/tests/lab.mjs','/tests/peer.mjs','/tests/races.mjs',
-                           '/tests/perf.mjs','/tests/strict.mjs','/tests/parts.mjs','/tests/audit.mjs','/tests/scale.mjs','/tests/volume.mjs','/tests/turns.mjs','/tests/restore.mjs') and (ROOT / self.path[1:]).is_file():
+                           '/tests/perf.mjs','/tests/strict.mjs','/tests/transfer.mjs','/tests/parts.mjs','/tests/audit.mjs','/tests/scale.mjs','/tests/volume.mjs','/tests/turns.mjs','/tests/restore.mjs') and (ROOT / self.path[1:]).is_file():
             content, kind = (ROOT / self.path[1:]).read_bytes(), 'text/javascript'
         else:
             return self.send_error(404)

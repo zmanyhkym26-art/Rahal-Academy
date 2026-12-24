@@ -102,7 +102,7 @@ function inspected(store,read,id,finish,{checkpoint,repair=false,onRow}={}) {
 }
 
 // The cut is a single transaction, including all profile heads. No hashing awaits here.
-function snapshot(store,read,done,compare,mismatch) {
+function snapshot(store,read,done,compare,mismatch,archive) {
   const size = store('events').count();
   const pointers = store('positions').count();
   const source = store('meta').get('source');
@@ -113,7 +113,7 @@ function snapshot(store,read,done,compare,mismatch) {
       if (keys.length!==1 || size.result || pointers.result) throw Error('INCOMPLETE_TARGET');
       return done([]);
     }
-    if (profiles.length>MAX_PROFILES || size.result>MAX_EVENTS) throw Error('EXPORT_LIMIT');
+    if (profiles.length>MAX_PROFILES || size.result>(archive?.limit??MAX_EVENTS)) throw Error('EXPORT_LIMIT');
     if(compare && profiles.length!==compare.length) throw Error(mismatch);
     const entries = [];
     let events=0, positions=0, index=0;
@@ -123,13 +123,19 @@ function snapshot(store,read,done,compare,mismatch) {
         if(expected && (expected.rows.length!==count || !equal(expected.state,state))) throw Error(mismatch);
         events += count;
         positions += Object.keys(state.positions).length;
-        if(!expected) entries.push({state,rows});
+        if(archive) {
+          if(rows.length) archive.writer.add(canonical(rows));
+          entries.push([id,state.head]);
+        } else if(!expected) entries.push({state,rows});
         if(++index<profiles.length) return next();
         if (size.result!==events || pointers.result!==positions) throw Error('INCOMPLETE_TARGET');
-        done(compare??entries);
+        done(archive?{heads:entries,count:events}:compare??entries);
       },{
         onRow(row,i) {
-          if(!expected) rows.push(row);
+          if(archive) {
+            rows.push(row);
+            if(rows.length===archive.width) {archive.writer.add(canonical(rows));rows.length=0;}
+          } else if(!expected) rows.push(row);
           else if(!equal(expected.rows[i],row)) throw Error(mismatch);
         }
       });
@@ -205,6 +211,16 @@ export async function openJournal(space) {
     });
   }
   return Object.freeze({
+    async exportParts() {
+      const {writer}=await import('./parts.mjs');
+      const {WIDTH,MAX_ROWS}=await import('./segments.mjs');
+      const output=writer();
+      const cut=await transaction(db,'readonly',(store,read,done)=>{
+        snapshot(store,read,done,null,null,{writer:output,width:WIDTH,limit:MAX_ROWS});
+      });
+      if(!cut.count) throw Error('EMPTY_HISTORY');
+      return output.finish(cut);
+    },
     async exportBackup(version) {
       const entries=await transaction(db,'readonly',snapshot);
       return encode(entries,version);

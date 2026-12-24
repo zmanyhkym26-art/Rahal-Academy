@@ -99,3 +99,6 @@ Thumbs.db
 !/p2/parts.mjs
 !/tests/strict.mjs
 !/tests/parts.mjs
+!/docs/STORAGE_SCALE.md
+!/docs/SCALE_RESULTS.txt
+!/tests/transfer.mjs

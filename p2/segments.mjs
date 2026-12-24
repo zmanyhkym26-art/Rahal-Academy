@@ -1,7 +1,7 @@
 // Group A synthetic-only journal. Never open or upgrade the previous namespace.
 import {validate} from './events.mjs';
 import {reader,empty,advance,canonical,equal,scope,isId,retryLink,checksum,textSeal} from './replay.mjs';
-import {encode,decode,MAX_PROFILES} from './backup.mjs';
+import {encode,decode,MAX_PROFILES,MAX_EVENTS} from './backup.mjs';
 export const WIDTH=64, MAX_ROWS=100000, PAGE_BYTES=128*1024;
 const namespace='rahal.p2.synthetic.scale.', stores=['meta','pages','states'];
 const uuid=()=>crypto.randomUUID();
@@ -298,12 +298,25 @@ export async function openSegments(space=uuid()) {
       await full(()=>true,(id,i,text,rows)=>{if(id===target[0]) for(const r of rows) if(equal(scope(r.event.context),target)) last=r;});
       return last;
     },
+    async exportParts() {
+      const {writer}=await import('./parts.mjs');
+      const output=writer();
+      let failure;
+      const cut=await full(({b})=>({count:b.count,heads:heads(b)}),(id,i,text)=>{
+        if(!failure) try {output.add(text);} catch(e) {failure=e;}
+      });
+      if(failure) throw failure;
+      if(!cut.count) throw Error('EMPTY_HISTORY');
+      return output.finish(cut);
+    },
     async exportBackup(version) {
       const byId=new Map();
+      let collected=0;
       const entries=await full(({verified:v,b})=>{
-        if(b.count>30000) throw Error('EXPORT_LIMIT');
+        if(b.count>MAX_EVENTS) throw Error('EXPORT_LIMIT');
         return [...v.states.values()].map(state=>({state,rows:byId.get(state.profileId)}));
       },(id,i,text,rows)=>{
+        if((collected+=rows.length)>MAX_EVENTS) {byId.clear();return;}
         if(!byId.has(id)) byId.set(id,[]);
         byId.get(id).push(...rows);
       });

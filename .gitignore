@@ -92,3 +92,10 @@ Thumbs.db
 !/tests/compact.test.mjs
 !/docs/P2_A_RED.txt
 !/docs/P2_A_FIX_RESULTS.txt
+!/tests/perf.mjs
+!/tests/measure.py
+!/docs/perf-*.jsonl
+!/p2/segments.mjs
+!/p2/parts.mjs
+!/tests/strict.mjs
+!/tests/parts.mjs

@@ -20,9 +20,9 @@ class Files(BaseHTTPRequestHandler):
             content, kind = b'<!doctype html><script type=module src="/tests/peer.mjs"></script>', 'text/html'
         elif self.path == '/tests/lab.html':
             content, kind = (ROOT/'tests/lab.html').read_bytes(), 'text/html'
-        elif self.path in ('/p2/events.mjs','/p2/storage.mjs','/p2/replay.mjs','/p2/backup.mjs',
+        elif self.path in ('/p2/events.mjs','/p2/storage.mjs','/p2/replay.mjs','/p2/backup.mjs','/p2/segments.mjs','/p2/parts.mjs',
                            '/tests/browser.mjs','/tests/lab.mjs','/tests/peer.mjs','/tests/races.mjs',
-                           '/tests/audit.mjs','/tests/scale.mjs','/tests/volume.mjs','/tests/turns.mjs','/tests/restore.mjs') and (ROOT / self.path[1:]).is_file():
+                           '/tests/perf.mjs','/tests/strict.mjs','/tests/parts.mjs','/tests/audit.mjs','/tests/scale.mjs','/tests/volume.mjs','/tests/turns.mjs','/tests/restore.mjs') and (ROOT / self.path[1:]).is_file():
             content, kind = (ROOT / self.path[1:]).read_bytes(), 'text/javascript'
         else:
             return self.send_error(404)
@@ -36,7 +36,7 @@ class Files(BaseHTTPRequestHandler):
 def call(ws, method, **params):
     ws.send(json.dumps(dict(id=1, method=method, params=params)))
     while True:
-        reply = json.loads(ws.recv(timeout=240))
+        reply = json.loads(ws.recv(timeout=900))
         if reply.get('id') == 1:
             if 'error' in reply: raise RuntimeError(reply['error']['message'])
             return reply['result']
@@ -63,7 +63,7 @@ def launch(port, profile, stage, state):
                 if ready['result'].get('value'): break
                 time.sleep(.05)
             else: raise TimeoutError('lab page not loaded')
-            module = 'scale' if stage.startswith('bulk-') else 'restore' if stage in ('export','restore','confirm') else 'browser'
+            module = stage[5:] if stage in ('unit-strict','unit-parts') else 'perf' if stage in ('baseline','strict','growth') else 'scale' if stage.startswith('bulk-') else 'restore' if stage in ('export','restore','confirm') else 'browser'
             expr = "import('/tests/%s.mjs').then(m=>m.run(%s,%s))" % (module,json.dumps(stage),json.dumps(state))
             result = call(ws,'Runtime.evaluate',expression=expr,awaitPromise=True,returnByValue=True)
             if 'exceptionDetails' in result:
@@ -94,6 +94,8 @@ if __name__ == '__main__':
             recovery = ('export','restore','confirm')
             phases = recovery if '--recovery' in sys.argv else ('present','unassisted','submit','resume',*recovery)
             if '--scale' in sys.argv: phases=('bulk-export','bulk-restore','bulk-confirm')
+            if '--strict' in sys.argv: phases=('unit-strict',)
+            if '--parts' in sys.argv: phases=('unit-parts',)
             for phase in phases:
                 if phase in ('restore','bulk-restore'):
                     if not isinstance(state,dict) or not isinstance(state.get('file'),str):

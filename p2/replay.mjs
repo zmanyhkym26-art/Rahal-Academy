@@ -24,9 +24,10 @@ const table = Uint32Array.from({length:256},(_,v) => {
   for (let bit=0;bit<8;bit++) v = (v>>>1) ^ ((v&1) ? 0xedb88320 : 0);
   return v;
 });
-export function checksum(data) {
+export const checksum=data=>textSeal(canonical(data));
+export function textSeal(text) {
   let n = 0xffffffff;
-  for (const b of new TextEncoder().encode(canonical(data))) n = table[(n^b)&255] ^ (n>>>8);
+  for (const b of new TextEncoder().encode(text)) n = table[(n^b)&255] ^ (n>>>8);
   return ((n^0xffffffff)>>>0).toString(16).padStart(8,'0');
 }
 export function empty(profileId) {

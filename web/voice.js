@@ -100,7 +100,9 @@ function sampleVoice(){say(L===1?'Hello! Let’s learn together.':'你好！我�
 const numberEN='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split(' ');
 const numberZH='零 一 二 三 四 五 六 七 八 九 十 十一 十二 十三 十四 十五 十六 十七 十八 十九 二十'.split(' ');
 function englishParts(s){
- return s.toLowerCase().replaceAll('’',"'").replace(/(\d+):30\b/g,'half past $1').replace(/\d+/g,n=>numberEN[+n]||n)
+ s=s.replaceAll('’',"'");
+ if(/[^\x00-\x7F]/.test(s))return [];
+ return s.toLowerCase().replace(/(\d+):30\b/g,'half past $1').replace(/\d+/g,n=>numberEN[+n]||n)
  .replace(/\b(i'm|what's|how's|let's|i'll|we'll|can't|won't|doesn't|it's|don't|you're|isn't|i've|we're|i'd|didn't|cannot)\b/g,k=>({"i'm":'i am',"what's":'what is',"how's":'how is',"let's":'let us',"i'll":'i will',"we'll":'we will',"can't":'can not',"won't":'will not',"doesn't":'does not',"it's":'it is',"don't":'do not',"you're":'you are',"isn't":'is not',"i've":'i have',"we're":'we are',"i'd":'i would',"didn't":'did not',cannot:'can not'})[k])
  .replace(/\bcolour\b/g,'color').replace(/\bcolours\b/g,'colors').replace(/\bokay\b/g,'ok').replace(/\bschool bag\b/g,'schoolbag').replace(/\s+/g,' ').replace(/'/g,'').match(/[a-z0-9]+/g)||[]
 }

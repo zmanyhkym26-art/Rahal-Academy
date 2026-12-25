@@ -233,21 +233,26 @@ export async function openJournal(space) {
       });
     },
     close: () => db.close(),
-    ownership({profileId}) {
+    async ownership({profileId}={}) {
+      if(!isId(profileId)) throw Error('INVALID_PROFILE');
       return transaction(db,'readonly',(store,read,done) => {
         read(store('meta').get(ownerKey(profileId)), owner => {
           done({generation:owner?.generation ?? 0, writable:!owner || owner.token === token});
         });
       });
     },
-    async takeOver({profileId},expected) {
+    async takeOver({profileId}={},expected) {
+      if(!isId(profileId)) throw Error('INVALID_PROFILE');
+      // Ownership metadata is only mutable after the whole profile verifies in this transaction.
       const generation = await transaction(db,'readwrite',(store,read,done) => {
         const meta = store('meta');
-        read(meta.get(ownerKey(profileId)), owner => {
-          if (!owner || owner.generation !== expected || !Number.isSafeInteger(expected+1))
-            throw new Error('STALE_GENERATION');
-          meta.put({token,generation:expected+1},ownerKey(profileId));
-          done(expected+1);
+        inspected(store,read,profileId,()=>{
+          read(meta.get(ownerKey(profileId)), owner => {
+            if (!owner || owner.generation !== expected || !Number.isSafeInteger(expected+1))
+              throw new Error('STALE_GENERATION');
+            meta.put({token,generation:expected+1},ownerKey(profileId));
+            done(expected+1);
+          });
         });
       });
       epochs.set(profileId,generation);
@@ -280,6 +285,7 @@ export async function openJournal(space) {
     },
     async append(input) {
       const event = validate(input);
+      if(event.schema!==1) throw Error('USE_SEGMENTS');
       const {context:c} = event;
       const requested = epochs.get(c.profileId) ?? 1;
       return transaction(db, 'readwrite', (store, read, done) => {

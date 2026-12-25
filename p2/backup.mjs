@@ -47,6 +47,7 @@ function manifest(entries) {
     profiles.add(state.profileId);
     if (!equal(rebuild(rows,state.head),state)) throw Error('STATE_MISMATCH');
     for (const {event:e} of rows) {
+      if(e.schema!==1) throw Error('USE_PARTS');
       if (ids.has(e.eventId)) throw Error('DUPLICATE_EVENT');
       ids.add(e.eventId);
       if (e.type==='presented') {

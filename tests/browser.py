@@ -22,6 +22,7 @@ class Files(BaseHTTPRequestHandler):
             content, kind = (ROOT/'tests/lab.html').read_bytes(), 'text/html'
         elif self.path in ('/p2/events.mjs','/p2/storage.mjs','/p2/replay.mjs','/p2/backup.mjs','/p2/segments.mjs','/p2/parts.mjs',
                            '/tests/browser.mjs','/tests/lab.mjs','/tests/peer.mjs','/tests/races.mjs',
+                           '/p2/day.mjs','/p2/planner.mjs','/p2/routes.mjs','/p2/learning.mjs','/p2/schedule.mjs','/p2/checks.mjs','/tests/decision.mjs',
                            '/tests/perf.mjs','/tests/strict.mjs','/tests/transfer.mjs','/tests/parts.mjs','/tests/audit.mjs','/tests/scale.mjs','/tests/volume.mjs','/tests/turns.mjs','/tests/restore.mjs') and (ROOT / self.path[1:]).is_file():
             content, kind = (ROOT / self.path[1:]).read_bytes(), 'text/javascript'
         else:
@@ -63,7 +64,7 @@ def launch(port, profile, stage, state):
                 if ready['result'].get('value'): break
                 time.sleep(.05)
             else: raise TimeoutError('lab page not loaded')
-            module = stage[5:] if stage in ('unit-strict','unit-parts') else 'perf' if stage in ('baseline','strict','growth') else 'scale' if stage.startswith('bulk-') else 'restore' if stage in ('export','restore','confirm') else 'browser'
+            module = stage[5:] if stage in ('unit-strict','unit-parts','unit-decision') else 'perf' if stage in ('baseline','strict','growth') else 'scale' if stage.startswith('bulk-') else 'restore' if stage in ('export','restore','confirm') else 'browser'
             expr = "import('/tests/%s.mjs').then(m=>m.run(%s,%s))" % (module,json.dumps(stage),json.dumps(state))
             result = call(ws,'Runtime.evaluate',expression=expr,awaitPromise=True,returnByValue=True)
             if 'exceptionDetails' in result:

@@ -56,4 +56,13 @@ export async function auditChecks(check) {
     await raw(damaged,s=>s('meta').put(crypto.randomUUID(),['reward',...skillKey(c),1]));
     check(await z.audit(c).then(()=>false,e=>e.message==='REWARD_MISMATCH'),'altered reward reference detected');
   } finally {z.close();}
+  const safe = crypto.randomUUID(), q = await openJournal(safe);
+  try {
+    await q.append(p); await q.append(h);
+    await raw(safe,s=>s('events').delete(h.eventId));
+    check(await q.takeOver(c,1).then(()=>false,()=>true),'damaged legacy log refuses ownership transfer');
+    check((await q.ownership(c)).generation===1,'damaged legacy log keeps owner generation');
+    check(await q.ownership({profileId:{toString:null}}).then(()=>false,e=>e.message==='INVALID_PROFILE'),'invalid profile ownership input');
+    check(await q.takeOver({profileId:{toString:null}},1).then(()=>false,e=>e.message==='INVALID_PROFILE'),'invalid profile takeover input');
+  } finally {q.close();}
 }

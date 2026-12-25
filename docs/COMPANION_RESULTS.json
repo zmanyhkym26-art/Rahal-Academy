@@ -1,0 +1,170 @@
+{
+  "scope": "Rahal local V1 companion, synthetic demo and synthetic Node state only; not an integration with B or C",
+  "date": "2026-12-25T19:15:14+08:00",
+  "indexTree": "d2313c3e4d43923e82c8caab9e886349a991f825",
+  "scenes": 43,
+  "uniqueTips": 86,
+  "nodeRunsNotAdditive": [
+    {
+      "version": "v20.15.1",
+      "suite": "tests/companion.cjs tests/ui-review.cjs",
+      "exit": 0,
+      "tests": 32,
+      "pass": 32,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    {
+      "version": "v24.15.0",
+      "suite": "tests/companion.cjs tests/ui-review.cjs",
+      "exit": 0,
+      "tests": 32,
+      "pass": 32,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    {
+      "version": "v20.15.1",
+      "suite": "tests/*.test.mjs",
+      "exit": 0,
+      "tests": 103,
+      "pass": 103,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    {
+      "version": "v20.15.1",
+      "suite": "tests/companion.cjs",
+      "exit": 0,
+      "tests": 15,
+      "pass": 15,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    {
+      "version": "v20.15.1",
+      "suite": "tests/ui-review.cjs",
+      "exit": 0,
+      "tests": 17,
+      "pass": 17,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    {
+      "version": "v24.15.0",
+      "suite": "tests/*.test.mjs",
+      "exit": 0,
+      "tests": 103,
+      "pass": 103,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  ],
+  "browserRunsNotAdditive": [
+    {
+      "browser": "Chrome/159.0.8154.110",
+      "count": 27,
+      "checks": [
+        "local synthetic mode and existing portrait",
+        "home wave",
+        "request tip by keyboard without grading",
+        "keyboard pause",
+        "keyboard collapse",
+        "reopen keeps focus and pause",
+        "correct: two paws animate twice and next stays focused",
+        "paws meet then separate",
+        "no looping or stuck pose",
+        "no replay on a paused correction",
+        "wrong choice: supportive nod, not applause",
+        "live reduced motion stops animation",
+        "cannot override system setting; feedback remains",
+        "no old applause when motion returns",
+        "Chinese advice after changing language",
+        "no revealed cue or false reward on self-assessment",
+        "fits 320x660, readable controls outside answers",
+        "fits 375x812, readable controls outside answers",
+        "fits 820x1180, readable controls outside answers",
+        "fits 1180x820, readable controls outside answers",
+        "Pinyin feedback has no stale hint action",
+        "single accessible status, no spoken duplication",
+        "story correction is readable without color, even if the companion is folded",
+        "story praise and focus on the next prompt",
+        "phone: next action stays visible after the guide reacts",
+        "pause clears ongoing decorative particles",
+        "no demo writes or unexpected runtime errors"
+      ]
+    },
+    {
+      "browser": "Edg/159.0.4402.72",
+      "count": 27,
+      "checks": [
+        "local synthetic mode and existing portrait",
+        "home wave",
+        "request tip by keyboard without grading",
+        "keyboard pause",
+        "keyboard collapse",
+        "reopen keeps focus and pause",
+        "correct: two paws animate twice and next stays focused",
+        "paws meet then separate",
+        "no looping or stuck pose",
+        "no replay on a paused correction",
+        "wrong choice: supportive nod, not applause",
+        "live reduced motion stops animation",
+        "cannot override system setting; feedback remains",
+        "no old applause when motion returns",
+        "Chinese advice after changing language",
+        "no revealed cue or false reward on self-assessment",
+        "fits 320x660, readable controls outside answers",
+        "fits 375x812, readable controls outside answers",
+        "fits 820x1180, readable controls outside answers",
+        "fits 1180x820, readable controls outside answers",
+        "Pinyin feedback has no stale hint action",
+        "single accessible status, no spoken duplication",
+        "story correction is readable without color, even if the companion is folded",
+        "story praise and focus on the next prompt",
+        "phone: next action stays visible after the guide reacts",
+        "pause clears ongoing decorative particles",
+        "no demo writes or unexpected runtime errors"
+      ]
+    }
+  ],
+  "browserNote": "Fresh test profiles; file:// demo; emulated CSS viewport and motion preference; no speech, microphones or actual assistive technology. No claim about Xiaomi Pad or end-to-end site acceptance.",
+  "demoClip": [
+    {
+      "codec_name": "h264",
+      "codec_type": "video",
+      "width": 820,
+      "height": 1050,
+      "duration": "12.000000",
+      "nb_frames": "300"
+    }
+  ],
+  "sha256": {
+    "web/index.html": "36383ab9852e33a499c311f96cb877b33ce766900e2d8ca3c517bb2760a8b584",
+    "web/companion.js": "0c56b0a84691d14be44b113854f373f012af58752fad3a8d1fcb707c7599f3e6",
+    "web/companion.css": "60dce2b4e4713cf4086a7656f82b5f6e10472bde074789f353a9b74563ae961d",
+    "web/icon.png": "ff9b3983463fd97fcc2a68a6cc5ecd5ac717c6703bef90954bdcf9f09c6f9244",
+    "web/path4.js": "34cbbd9f015cf5eace73b93c2051f6f6f938338d8a4fdc8823c5acc043532f88",
+    "web/play4.js": "4549c509cee68f15a3c9bb45c420bf6e6b49cec150f2f1ad499bb40659273cf7",
+    "web/recall.js": "54deb4aa66a6943d62e3f8cc415befce38835f2035bf06499c359c7615d768b3",
+    "web/ui3.css": "840d0c648ad8020172539c4925a3859c055b7ec407f12123152662d54b6344e5",
+    "tests/companion.cjs": "2f634eaeabd53920c979c168e8f961c28d818ec043392e3f6455bbcf8aac73c8",
+    "tests/ui-review.cjs": "f4d42192377b6f257cb3a2937fd5a6695cc03afadf724eb22489f5be521eef88",
+    "tests/companion_browser.py": "1d45048b4efd2ac0875608eb48b34f11a5f5b5854a550d91598b48971171ad85",
+    "check.cjs": "bda4a878987998ceebe7c90e9de7fe21b5b839d1c20c94b1f3ab3546f18adced",
+    "docs/COMPANION_DEMO.mp4": "9b08a609517385d06394169644f3e9ea37b3518c39cc24d271d46b3c824759f6",
+    "docs/COMPANION_PREVIEW.png": "6ebb9c245c7c5f7d10994e4037a29e091d57502479d375537021e93e60fbb9e4"
+  }
+}

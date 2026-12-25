@@ -1,0 +1,34 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {example,validate} from '../p2/events.mjs';
+import {empty,advance,rebuild} from '../p2/replay.mjs';
+import {present,respond,DAY} from '../p2/learning.mjs';
+const api=await import('../p2/schedule.mjs').catch(e=>{if(e.code!=='ERR_MODULE_NOT_FOUND') throw e;return {};});
+const now=Date.UTC(2026,0,1,15), c=example(),source=crypto.randomUUID();
+const selection={track:'en',tasks:[1,2,3].map(skill=>({...c,skill,kind:'review',reason:'oldest'})),deferrals:{zh:1}};
+test('12 immutable schedule, rebuild, CAS, shorten unstarted tail only and no synthetic attempts',()=>{
+ assert.equal(typeof api.planEvent,'function');
+ const s=empty(c.profileId), p=api.planEvent(c,now,10,selection,s);
+ const log=[advance(s,p,source,null)];
+ assert.equal(s.plan.eventId,p.eventId);assert.equal(Object.keys(s.skills).length,0);
+ assert.equal(api.planEvent(c,now+1,10,selection,s).eventId,p.eventId);
+ assert.throws(()=>advance(s,p,source,null),/STALE_PLAN/);
+ assert.throws(()=>validate({...p,text:'never'}));
+ const task=api.slotContext(p,1),a=present(task,now);
+ log.push(advance(s,a,source,null));
+ assert.throws(()=>api.shorten(s,now,0),/STARTED/);
+ log.push(advance(s,respond(a,1,now),source,null));
+ const q=api.shorten(s,now,2);log.push(advance(s,q,source,null));
+ assert.equal(q.tasks.length,2);assert.deepEqual(q.tasks[0],p.tasks[0]);
+ assert.deepEqual(rebuild(log),s);assert.equal(s.plan.context.planVersion,2);
+ const fresh=api.planEvent(c,now+DAY,10,selection,s);assert.notEqual(fresh.context.planId,p.context.planId);
+ assert.throws(()=>advance(s,{...fresh,after:0},source,null),/STALE_PLAN/);
+});
+test('12 re-opening a gate preserves session and prohibits shortening/replacement',()=>{
+ const s=empty(c.profileId), p=api.planEvent(c,now,10,{...selection,tasks:selection.tasks.map(t=>({...t,kind:'gate'}))},s);
+ advance(s,p,source,null);
+ assert.deepEqual(api.slotContext(p,1),api.slotContext(s.plan,1));
+ assert.equal(api.slotContext(p,1).sessionId,api.slotContext(p,3).sessionId);
+ assert.throws(()=>api.shorten(s,now,1),/STARTED/);
+ assert.throws(()=>advance(s,present({...api.slotContext(p,1),family:9},now,'gate'),source,null),/STALE_PLAN/);
+});

@@ -1,6 +1,8 @@
 # رحّال | Rahal Academy
 
-**فرع `feature/p2-storage-scale` — تحسينات محلية للمجموعة أ فقط.** [دليل الأداء والاستعادة وحدود السلامة](docs/STORAGE_SCALE.md) · [نتائج التحقق النهائية](docs/SCALE_FINAL.txt). نقطة الرجوع المعتمدة: `v0.2.0-group-a` على `feature/p2-storage-core`. لا يرتبط المختبر بالتطبيق الأساسي أدناه. من جذر النسخة المفكوكة: `python -B tests/verify.py --scale --edge` أو احذف `--edge` لاختبار Chrome فقط.
+**فرع `feature/p2-learning` — مختبر محلي ببيانات اصطناعية.** ابدأ من [ورقة المراجعة](docs/B_REVIEW.md) قبل [تقرير ب](docs/GROUP_B.md) و[اختبار الجهاز والنسخ](docs/DEVICE_BACKUP.md). لا تختبر على الموقع المنشور أو في ملف الدراسة. `web` ما زالت نسخة المرحلة الأولى؛ الاختبارات التعليمية تعمل عبر Node وملفات متصفح منفصلة.
+
+**مرجع الحفظ السابق `feature/p2-storage-scale`** — [دليل الأداء والاستعادة وحدود السلامة](docs/STORAGE_SCALE.md) · [نتائج التحقق النهائية](docs/SCALE_FINAL.txt). نقطة الرجوع المعتمدة: `v0.2.0-group-a` على `feature/p2-storage-core`. لا يرتبط المختبر بالتطبيق الأساسي أدناه. من جذر النسخة المفكوكة: `python -B tests/verify.py --scale --edge` أو احذف `--edge` لاختبار Chrome فقط.
 
 أدلة المجموعة أ السابقة: [دليل التصحيح](docs/GROUP_A.md) · [قبل التصحيح](docs/P2_A_RED.txt) · [بعد التصحيح](docs/P2_A_FIX_RESULTS.txt) · [المرجع السابق](docs/P2_GROUP_A_RESULTS.txt) · [حتى P2-03](docs/P2_RESULTS.txt).
 
@@ -22,9 +24,9 @@ python -m http.server 8080 --bind 127.0.0.1 --directory web
 
 ## المراجع
 
-- [الخطة الرئيسية 1.7](docs/RAHAL_MASTER_PLAN.md)
+- [الخطة الرئيسية 1.8](docs/RAHAL_MASTER_PLAN.md)
 - [سجل القرارات](docs/RAHAL_PROJECT_LOG.md)
-- [خطة المرحلة الثانية — إذن محدود حتى P2-06](docs/RAHAL_PHASE_02_PLAN.md)
+- [خطة المرحلة الثانية — اختبار محلي حتى بوابة ب](docs/RAHAL_PHASE_02_PLAN.md)
 
 الوثائق نسخ للمشاركة بعد تعميم التفاصيل الشخصية. إحالات أرشيف المرحلة الأولى نصية؛ الأدلة الخام والنسخ الاحتياطية خارج المستودع. لا تمثل الخطة تنفيذًا.
 

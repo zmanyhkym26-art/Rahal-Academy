@@ -91,7 +91,7 @@ function addressBook() {
     const address=[e.context.profileId,row.localSeq];
     events.set(e.eventId,address);
     if(e.type==='presented') {attempts.add(e.attemptId);presentations.add(e.presentationId);}
-    turns.set(key(e.context),address);
+    if(e.type!=='planned') turns.set(key(e.context),address);
   }};
 }
 // Rebuild all derived indexes from the log; no saved checkpoint is trusted here.
@@ -223,7 +223,7 @@ export async function openSegments(space=uuid()) {
           // Invalid user actions are not evidence of damaged storage. No journal write
           // is queued before every integrity check has passed.
           if(e instanceof DOMException || ['OPPORTUNITY_TAKEN','EVENT_CONFLICT','NOT_OWNER','INVALID_TURN',
-            'STALE_GENERATION','INVALID_TRANSITION','OPEN_ATTEMPT','CAPACITY','EXPORT_LIMIT'].includes(e.message) && verified) throw e;
+            'STALE_GENERATION','STALE_PLAN','INVALID_TRANSITION','OPEN_ATTEMPT','CAPACITY','EXPORT_LIMIT'].includes(e.message) && verified) throw e;
           frozen=detected=true;
           s.meta.put('blocked','status');
         }
@@ -287,6 +287,11 @@ export async function openSegments(space=uuid()) {
     scopes:()=>full(({verified:v})=>[...v.states.values()].flatMap(state=>Object.values(state.positions).map(e=>{
       const {profileId,subject,track}=e.context;return {profileId,subject,track};
     }))),
+    async timeline(c) {
+      const profile=readProfile(c), out=[];
+      await full(()=>true,(id,i,text,rows)=>{if(id===profile) out.push(...rows);});
+      return out;
+    },
     async history(c) {
       const target=readScope(c), out=[];
       await full(()=>true,(id,i,text,rows)=>{if(id===target[0]) for(const r of rows) if(equal(scope(r.event.context),target)) out.push(r);});
@@ -295,7 +300,7 @@ export async function openSegments(space=uuid()) {
     async resume(c) {
       const target=readScope(c);
       let last=null;
-      await full(()=>true,(id,i,text,rows)=>{if(id===target[0]) for(const r of rows) if(equal(scope(r.event.context),target)) last=r;});
+      await full(()=>true,(id,i,text,rows)=>{if(id===target[0]) for(const r of rows) if(r.event.type!=='planned'&&equal(scope(r.event.context),target)) last=r;});
       return last;
     },
     async exportParts() {
@@ -330,7 +335,8 @@ export async function openSegments(space=uuid()) {
     },
     async takeOver(c,expected) {
       const id=readProfile(c);
-      const generation=await fast(({b,save})=>{
+      // Ownership changes must not write metadata to a journal whose state or tail is corrupt.
+      const generation=await full(({b,save})=>{
         const p=b.profiles[id];
         if(!p||p.generation!==expected||!Number.isSafeInteger(expected+1)) throw Error('STALE_GENERATION');
         p.owner=token;p.generation++;save();return p.generation;

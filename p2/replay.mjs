@@ -1,4 +1,4 @@
-import {validate,skillKey} from './events.mjs';
+import {learningDay,validate,skillKey} from './events.mjs';
 
 export function canonical(value) {
   return JSON.stringify(value, (_, v) => v && typeof v === 'object' && !Array.isArray(v)
@@ -38,7 +38,7 @@ export function empty(profileId) {
 const fixedTarget = 'profileId planId planVersion slot subject track course unit skill skillVersion family purpose bundle policy'.split(' ');
 export function retryLink(c,previousAnswer) {
   const prev=previousAnswer?.context;
-  if (previousAnswer?.type!=='answered' || prev.turn!==c.turn-1 ||
+  if (previousAnswer?.type!=='answered' || prev.turn!==c.turn-1 || prev.method!==c.method || prev.zone!==c.zone ||
       fixedTarget.some(k=>prev[k]!==c[k]) ||
       (prev.item===c.item && (prev.revision!==c.revision || prev.situation!==c.situation)))
     throw Error('INVALID_TURN');
@@ -49,10 +49,19 @@ export function checkTransition(event,prior) {
     if (prior && prior.type !== 'answered') throw Error('OPEN_ATTEMPT');
   } else if (!prior || prior.type === 'answered' || prior.eventId !== event.previous ||
       prior.attemptId !== event.attemptId || prior.presentationId !== event.presentationId ||
-      !equal(prior.context,event.context) || (event.type === 'hinted' && prior.type !== 'presented') ||
+      prior.schema!==event.schema || !equal(prior.context,event.context) || (event.type === 'hinted' && prior.type !== 'presented') ||
+      (event.schema===3 && event.type==='answered' && event.help!==(prior.help??'none')) ||
       (event.type === 'answered' && event.support !== Number(prior.type === 'hinted'))) {
     throw Error('INVALID_TRANSITION');
   }
+}
+
+// The plan keeps its creation day. Its last gate position also occupies the day of completion.
+export function gateProgress({plan,started,positions}) {
+  if(!started || plan.tasks[0][6]!=='gate') return null;
+  const last=positions[canonical(scope(plan.context))];
+  const day=learningDay(last.time,plan.context.zone);
+  return {pending:started<plan.tasks.length,time:last.time,day:day<last.context.day?last.context.day:day};
 }
 
 // Mutates only the caller's isolated projection. No clock, random IDs or external effects.
@@ -62,10 +71,35 @@ export function advance(state,input,sourceId,priorAttempt) {
 function applyValidated(state,event,sourceId,priorAttempt) {
   const c = event.context;
   if (c.profileId !== state.profileId || !isId(sourceId)) throw Error('INVALID_SOURCE');
+  const gate=gateProgress(state);
+  if(event.type==='planned') {
+    const old=state.plan, sameDay=old?.context.day===c.day;
+    const invalidRevision=sameDay && (!equal({...old.context,planVersion:old.context.planVersion+1},c) ||
+      event.tasks.length>=old.tasks.length || event.tasks.length<Math.max(1,state.started)||old.tasks.some(a=>a[6]==='gate')||
+      !equal(old.tasks.slice(0,event.tasks.length),event.tasks)||!equal(old.deferrals,event.deferrals)||old.minutes!==event.minutes);
+    if(event.after!==state.head.localSeq || (old&&(old.context.day>c.day||old.context.zone!==c.zone||event.time<old.time)) ||
+       Object.values(state.positions).some(p=>p.type!=='answered') || invalidRevision ||
+       (gate && (gate.pending || gate.day>=c.day)) ||
+       (!sameDay && (c.planVersion!==1||c.planId===old?.context.planId))) throw Error('STALE_PLAN');
+    if(!sameDay) state.started=0;
+    state.plan=event;
+    return link(state,event,sourceId,null,false);
+  }
   const position = canonical(scope(c)), key = canonical(skillKey(c));
   checkTransition(event,state.positions[position]);
+  if(state.plan && event.type==='presented') {
+    const p=state.plan, a=p.tasks[c.slot-1];
+    // validate() binds day to the actual presentation time. Only a started gate may roll forward.
+    if(gate && (event.time<gate.time || c.day<gate.day)) throw Error('STALE_PLAN');
+    const pinned=gate?.pending?{...p.context,day:c.day}:p.context;
+    if(!a||event.schema!==3||c.turn!==1||c.slot!==state.started+1||Object.entries(pinned).some(([k,v])=>c[k]!==v)||
+       !equal(a.slice(0,6),[c.skill,c.skillVersion,c.item,c.revision,c.family,c.situation])||c.form!==(a[10]??1)||
+       !equal(a[8],c.order)||a[9]!==c.purpose||c.method!=='produce') throw Error('STALE_PLAN');
+    state.started=c.slot;
+  }
   const skill = state.skills[key] ??= {answers:0,correct:0,measured:0,supported:0,hints:0,reward:false};
-  const reward = event.type === 'answered' && event.score === 1 && !event.support && !skill.reward;
+  // Schema 3 earns only the independently replayed challenge seal, never a legacy click reward.
+  const reward = event.schema===1 && event.type === 'answered' && event.score === 1 && !event.support && !skill.reward;
   if (event.type === 'hinted') skill.hints++;
   if (event.type === 'answered') {
     skill.answers++;
@@ -74,13 +108,16 @@ function applyValidated(state,event,sourceId,priorAttempt) {
     skill.supported += event.support;
     skill.reward ||= reward;
   }
+  state.positions[position] = event;
+  return link(state,event,sourceId,priorAttempt,reward);
+}
+function link(state,event,sourceId,priorAttempt,reward) {
   const localSeq = state.head.localSeq + 1;
   const sourceSeq = (state.sources[sourceId] ?? 0) + 1;
   if (!Number.isSafeInteger(localSeq) || !Number.isSafeInteger(sourceSeq)) throw Error('INVALID_SEQUENCE');
   const values = {event,sourceId,sourceSeq,localSeq,priorAttempt,reward,delivery:'local_only',previousSeal:state.head.seal};
   const seal = checksum(values);
   state.sources[sourceId] = sourceSeq;
-  state.positions[position] = event;
   state.head = {localSeq,seal};
   return {...values,seal};
 }
@@ -115,7 +152,7 @@ export function reader(profileId,checkpoint) {
       }
       const calculated = applyValidated(state,e,row.sourceId,prior);
       if (!equal(calculated,row)) throw Error('BROKEN_CHAIN');
-      turns.set(turnKey(c.turn),e);
+      if(e.type!=='planned') turns.set(turnKey(c.turn),e);
       if (cut === row.localSeq) {
         if (!equal(state,checkpoint)) throw Error('BAD_SNAPSHOT');
         state = structuredClone(checkpoint);

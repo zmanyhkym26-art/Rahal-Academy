@@ -30,7 +30,7 @@ tests = sorted(p.relative_to(root).as_posix() for p in root.glob('tests/*.test.m
 if not tests: raise SystemExit('No Node tests')
 node = run(['node','--test','--test-reporter=tap',*tests])
 counts = {k:int(v) for k,v in re.findall(r'^# (tests|pass|fail|skipped|todo|cancelled) (\d+)$',node,re.M)}
-if not counts.get('pass') or counts.get('tests') != counts['pass'] or counts.get('fail') != 0:
+if not counts.get('pass') or counts.get('tests') != counts['pass'] or any(counts.get(k)!=0 for k in ('fail','skipped','todo','cancelled')):
     raise SystemExit('Incomplete Node checks')
 print('TAP passed:', counts['pass'])
 if '--scale' in sys.argv:
@@ -55,6 +55,12 @@ for browser in browsers:
                   'same family form and item variants survive replay and restore','bounded events:',
                   'compact import aborted in second page','legacy file above compact threshold verifies in lab']:
         if label not in result: raise SystemExit('Missing coverage: '+label)
+    learn = run([sys.executable,'-B','tests/learning_browser.py'],env)
+    if 'PASS learning browser' not in learn or not all(x in learn for x in (
+            'restored priority from evidence', 'journal decision day 2', 'stable scheduling day 5',
+            'stamp retained', 'gate resumed', 'hint persisted', 'v3 restore exact', 'no lossy downgrade',
+            'overnight pinned gate', 'overnight stamp restored')):
+        raise SystemExit('Incomplete learning checks')
     if '--scale' in sys.argv:
         bulk = run([sys.executable,'-B','tests/browser.py','--scale'],env)
         for label in ['bulk-export.export:', 'bulk-restore.restore:', 'bulk-confirm.appendAt11001:',
@@ -72,10 +78,11 @@ for browser in browsers:
                       '30001st event retained','refuse order','refuse duplicate','refuse missing','refuse damaged',
                       'v1 import byte-identical','v2 import byte-identical']:
             if label not in new+parts: raise SystemExit('Missing incremental check: '+label)
-for path in [*files,root/'tests/browser.py',root/'tests/verify.py',root/'tests/measure.py',root/'tests/lab.html']:
+for path in [*files,root/'tests/browser.py',root/'tests/verify.py',root/'tests/measure.py',root/'tests/learning_browser.py',root/'tests/lab.html']:
     log.append(hashlib.sha256(path.read_bytes()).hexdigest()+'  '+path.relative_to(root).as_posix())
 print('PASS baseline + contract + browser(s):',len(browsers))
-if '--record' in sys.argv:
+if '--record' in sys.argv or '--record-final' in sys.argv:
     if '--scale' not in sys.argv: raise SystemExit('Recording requires --scale')
-    with (root/'docs/SCALE_FINAL.txt').open('x',encoding='utf8',newline='\n') as target:
-        target.write('\n\n'.join(log)+'\n')
+    target = root/('docs/B_ACCEPTANCE_FINAL.txt' if '--record-final' in sys.argv else 'docs/B_FINAL.txt')
+    with target.open('x',encoding='utf8',newline='\n') as out:
+        out.write('\n\n'.join(log)+'\n')

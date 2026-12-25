@@ -1,0 +1,834 @@
+{
+  "scope": "Final local synthetic acceptance review. V1 review UI, companion, B engine and B storage; not a real learner, Xiaomi Pad, external backup or C.",
+  "date": "2026-12-25T21:30:23+08:00",
+  "indexTreeNotCommit": "d2313c3e4d43923e82c8caab9e886349a991f825",
+  "ownerFinalApproval": false,
+  "phaseCStarted": false,
+  "classificationSummary": {
+    "PASS": "demonstrated locally with named evidence; see matrix in FINAL_ACCEPTANCE.md",
+    "OPEN_FAIL": 0,
+    "FIXED_FAIL": [
+      "dictation accepted luse/luxing and Cat猫",
+      "lesson card resumed label mismatch",
+      "B switch suspension was permanent",
+      "B takeOver wrote metadata on corrupt state"
+    ],
+    "BLOCKED": [
+      "Xiaomi Pad actual test",
+      "screen reader actual",
+      "real speech recognition/TTS and audio quality",
+      "offline cold boot (C scope)",
+      "external copy and independent restore"
+    ],
+    "NOT_TESTED": [
+      "all answer keys via independent oracle",
+      "full 365-item bilingual teacher review",
+      "long-duration memory/battery",
+      "true power loss mid-transaction",
+      "English UI locale"
+    ]
+  },
+  "runsNotAdditive": {
+    "v1Ui": {
+      "Chrome": {
+        "file": "ui/Chrome.json",
+        "sha256": "6b0e26055cd6cbeb74909993cf4b0aaa112d1020e88f3f1aa66ab42f39a123c6",
+        "assertions": 113,
+        "screens": 6
+      },
+      "Edge": {
+        "file": "ui/Edge.json",
+        "sha256": "f7de2313104382b0c499fcd63b4ef9f6e145b1a03109c100040365ec4980465f",
+        "assertions": 113,
+        "screens": 6
+      }
+    },
+    "companion": {
+      "Chrome": {
+        "file": "companion/Chrome.json",
+        "sha256": "0c0f48b2403937a2012fe3846746673bd2c0b4d1a3a7a0429feba50e327f769f",
+        "checks": 28
+      },
+      "Edge": {
+        "file": "companion/Edge.json",
+        "sha256": "68ea2d221165133e41606e07f44210c7fe0e54310a23caea5e94380fb2243179",
+        "checks": 28
+      }
+    },
+    "v1Acceptance": {
+      "Chrome": {
+        "file": "acceptance/Chrome.json",
+        "sha256": "ccd56e8e666852523a228a8634735e113a9b9914c19229926fd9548f83d7ed28",
+        "checks": 107,
+        "browserInPage": {
+          "dcl": 249.30000001192093,
+          "load": 249.5,
+          "ttfb": 54.39999997615814,
+          "resources": 14,
+          "decoded": 443492,
+          "remote": []
+        },
+        "latency": {
+          "answerClickToTwoFramesMs": {
+            "n": 60,
+            "median": 7.05,
+            "p95": 10.4,
+            "max": 11
+          },
+          "navigationToTwoFramesMs": {
+            "n": 40,
+            "median": 25.75,
+            "p95": 188.8,
+            "max": 207.3
+          },
+          "byActionMs": {
+            "home": {
+              "n": 20,
+              "median": 17.65,
+              "p95": 27,
+              "max": 27
+            },
+            "dictionary": {
+              "n": 20,
+              "median": 176.1,
+              "p95": 215.2,
+              "max": 215.2
+            },
+            "games": {
+              "n": 20,
+              "median": 8.4,
+              "p95": 28.4,
+              "max": 28.4
+            },
+            "awards": {
+              "n": 20,
+              "median": 12.4,
+              "p95": 16.3,
+              "max": 16.3
+            },
+            "lesson": {
+              "n": 20,
+              "median": 20.8,
+              "p95": 33.7,
+              "max": 33.7
+            },
+            "quizStart": {
+              "n": 20,
+              "median": 8.35,
+              "p95": 14.6,
+              "max": 14.6
+            },
+            "switchLangTwice": {
+              "n": 20,
+              "median": 29.35,
+              "p95": 46.4,
+              "max": 46.4
+            }
+          }
+        },
+        "memory": {
+          "afterLoad": {
+            "jsHeapUsed": 1263860,
+            "jsHeapTotal": 2097152,
+            "domNodes": 426,
+            "jsListeners": 46,
+            "processTreeRssBytes": 768516096,
+            "chromeProcesses": 11,
+            "layoutDuration": 0
+          },
+          "afterSoak": {
+            "jsHeapUsed": 1278352,
+            "jsHeapTotal": 1572864,
+            "domNodes": 192,
+            "jsListeners": 25,
+            "processTreeRssBytes": 759283712,
+            "chromeProcesses": 11,
+            "layoutDuration": 3.681901
+          },
+          "deltaJsHeapUsed": 14492,
+          "deltaProcessTreeRssBytes": -9232384
+        },
+        "longTasksMs": [
+          179,
+          92,
+          178,
+          165,
+          201,
+          164,
+          152,
+          179,
+          176,
+          154,
+          123,
+          161,
+          164,
+          173,
+          161,
+          145,
+          175,
+          201,
+          189,
+          189,
+          181,
+          171,
+          185,
+          166,
+          177,
+          154,
+          153,
+          159,
+          203,
+          187,
+          60,
+          59,
+          58,
+          51,
+          87,
+          84,
+          53,
+          69,
+          95,
+          58,
+          62,
+          86,
+          85,
+          66,
+          62,
+          63,
+          64,
+          94,
+          76,
+          67,
+          57,
+          83,
+          52,
+          62,
+          67,
+          56,
+          67,
+          83,
+          55,
+          52,
+          54,
+          88,
+          52,
+          88,
+          54,
+          57,
+          79,
+          65,
+          103,
+          68,
+          72,
+          75,
+          62,
+          86,
+          56,
+          62,
+          72,
+          100,
+          62,
+          53,
+          71,
+          65,
+          52,
+          52,
+          87,
+          73,
+          76,
+          65,
+          56
+        ],
+        "notes": [
+          {
+            "kind": "offline_reload",
+            "url": "http://127.0.0.1:3382/index.html?demo=1",
+            "error": "net::ERR_INTERNET_DISCONNECTED",
+            "assessment": "BLOCKED: no service worker/offline boot in V1; C scope"
+          },
+          {
+            "kind": "performance_scope",
+            "assessment": "PASS on this desktop build only; timings include two rendered frames, not device latency. JS heap and process RSS are samples, not a proof of bounded memory over hours."
+          }
+        ],
+        "screenshots": [
+          "layout-360x800.png",
+          "layout-820x1180.png"
+        ]
+      },
+      "Edge": {
+        "file": "acceptance/Edge.json",
+        "sha256": "5e0fc3a4da8c96960aa8d4298cd95b3b12607541eab5263f32e45c067638a0fc",
+        "checks": 107,
+        "browserInPage": {
+          "dcl": 129.5999999642372,
+          "load": 139,
+          "ttfb": 58.299999952316284,
+          "resources": 14,
+          "decoded": 443492,
+          "remote": []
+        },
+        "latency": {
+          "answerClickToTwoFramesMs": {
+            "n": 60,
+            "median": 6.75,
+            "p95": 9.7,
+            "max": 11.3
+          },
+          "navigationToTwoFramesMs": {
+            "n": 40,
+            "median": 24.0,
+            "p95": 186.4,
+            "max": 202.2
+          },
+          "byActionMs": {
+            "home": {
+              "n": 20,
+              "median": 14.15,
+              "p95": 24.8,
+              "max": 24.8
+            },
+            "dictionary": {
+              "n": 20,
+              "median": 190.1,
+              "p95": 239.7,
+              "max": 239.7
+            },
+            "games": {
+              "n": 20,
+              "median": 8.7,
+              "p95": 21.5,
+              "max": 21.5
+            },
+            "awards": {
+              "n": 20,
+              "median": 12.85,
+              "p95": 27.9,
+              "max": 27.9
+            },
+            "lesson": {
+              "n": 20,
+              "median": 19.45,
+              "p95": 27.5,
+              "max": 27.5
+            },
+            "quizStart": {
+              "n": 20,
+              "median": 8.3,
+              "p95": 9.1,
+              "max": 9.1
+            },
+            "switchLangTwice": {
+              "n": 20,
+              "median": 29.0,
+              "p95": 37.3,
+              "max": 37.3
+            }
+          }
+        },
+        "memory": {
+          "afterLoad": {
+            "jsHeapUsed": 1262780,
+            "jsHeapTotal": 1835008,
+            "domNodes": 426,
+            "jsListeners": 46,
+            "processTreeRssBytes": 769892352,
+            "chromeProcesses": 10,
+            "layoutDuration": 0
+          },
+          "afterSoak": {
+            "jsHeapUsed": 1277724,
+            "jsHeapTotal": 1835008,
+            "domNodes": 192,
+            "jsListeners": 25,
+            "processTreeRssBytes": 775421952,
+            "chromeProcesses": 10,
+            "layoutDuration": 3.73391
+          },
+          "deltaJsHeapUsed": 14944,
+          "deltaProcessTreeRssBytes": 5529600
+        },
+        "longTasksMs": [
+          169,
+          148,
+          155,
+          181,
+          159,
+          151,
+          127,
+          133,
+          143,
+          195,
+          121,
+          187,
+          153,
+          148,
+          167,
+          194,
+          162,
+          181,
+          165,
+          200,
+          205,
+          173,
+          222,
+          180,
+          231,
+          222,
+          182,
+          188,
+          178,
+          176,
+          85,
+          52,
+          59,
+          59,
+          51,
+          51,
+          70,
+          103,
+          73,
+          68,
+          81,
+          62,
+          61,
+          75,
+          84,
+          67,
+          57,
+          61,
+          54,
+          98,
+          72,
+          58,
+          57,
+          71,
+          50,
+          98,
+          51,
+          55,
+          80,
+          55,
+          65,
+          59,
+          50,
+          90,
+          63,
+          90,
+          52,
+          57,
+          69,
+          93,
+          93,
+          51,
+          65,
+          91,
+          59,
+          76,
+          122,
+          71,
+          55,
+          67,
+          67,
+          66,
+          58,
+          82,
+          55,
+          52,
+          58,
+          89,
+          53,
+          56,
+          90,
+          59,
+          71,
+          102,
+          58,
+          83,
+          52,
+          53,
+          103,
+          66,
+          67,
+          71,
+          63
+        ],
+        "notes": [
+          {
+            "kind": "offline_reload",
+            "url": "http://127.0.0.1:5564/index.html?demo=1",
+            "error": "net::ERR_INTERNET_DISCONNECTED",
+            "assessment": "BLOCKED: no service worker/offline boot in V1; C scope"
+          },
+          {
+            "kind": "performance_scope",
+            "assessment": "PASS on this desktop build only; timings include two rendered frames, not device latency. JS heap and process RSS are samples, not a proof of bounded memory over hours."
+          }
+        ],
+        "screenshots": [
+          "layout-360x800.png",
+          "layout-820x1180.png"
+        ]
+      }
+    },
+    "bDurability": {
+      "Chrome": {
+        "file": "b-durability/Chrome.json",
+        "sha256": "490d24d20350ed48615ee159c6c9d4e1d534810c664bce53231ada0359650031",
+        "checks": [
+          "quota: rejected DOMException without acknowledging event",
+          "quota: timeline bytes/ids unchanged after failed transaction",
+          "quota: healthy journal remains writable and retry commits one event",
+          "crash: killed browser process without graceful close after 4 acknowledged events",
+          "crash: reopened same profile, original plan/head/all event ids intact",
+          "crash: next event appended once, plan still pinned, journal healthy",
+          "damage: takeOver rejects damaged state and does not rewrite owner/generation"
+        ],
+        "evidence": {
+          "quota": {
+            "caught": "QuotaExceededError:synthetic quota",
+            "thrown": true,
+            "before": [
+              "ad6f524b-d226-4c1f-9c53-ee706a4d2588",
+              "b3ee6e81-3ecc-4ebd-9c60-fc56204e520a"
+            ],
+            "after": [
+              "ad6f524b-d226-4c1f-9c53-ee706a4d2588",
+              "b3ee6e81-3ecc-4ebd-9c60-fc56204e520a"
+            ],
+            "blocked": false,
+            "retry": 3,
+            "final": [
+              "ad6f524b-d226-4c1f-9c53-ee706a4d2588",
+              "b3ee6e81-3ecc-4ebd-9c60-fc56204e520a",
+              "aa52c085-b0ba-4785-ace1-ed6311a0ee30"
+            ],
+            "head": {
+              "localSeq": 3,
+              "seal": "f6d23028"
+            }
+          },
+          "crash": {
+            "eventsBeforeKill": 4,
+            "appendAfterRestart": 5,
+            "end": 5,
+            "before": {
+              "plan": true,
+              "head": true,
+              "rows": true
+            },
+            "blocked": false
+          },
+          "damagedTakeover": {
+            "generationBefore": 1,
+            "result": null,
+            "error": "CORRUPT",
+            "blocked": true
+          }
+        }
+      },
+      "Edge": {
+        "file": "b-durability/Edge.json",
+        "sha256": "fa5d515a0aa5c7a25e6e696df11a5cab897a277f1c2808c308238ef0ff087229",
+        "checks": [
+          "quota: rejected DOMException without acknowledging event",
+          "quota: timeline bytes/ids unchanged after failed transaction",
+          "quota: healthy journal remains writable and retry commits one event",
+          "crash: killed browser process without graceful close after 4 acknowledged events",
+          "crash: reopened same profile, original plan/head/all event ids intact",
+          "crash: next event appended once, plan still pinned, journal healthy",
+          "damage: takeOver rejects damaged state and does not rewrite owner/generation"
+        ],
+        "evidence": {
+          "quota": {
+            "caught": "QuotaExceededError:synthetic quota",
+            "thrown": true,
+            "before": [
+              "7e5af569-d6cf-4c9e-971a-bd636fc1f25d",
+              "ad7a7e09-5f49-4fd5-b1c1-e34135a0ed34"
+            ],
+            "after": [
+              "7e5af569-d6cf-4c9e-971a-bd636fc1f25d",
+              "ad7a7e09-5f49-4fd5-b1c1-e34135a0ed34"
+            ],
+            "blocked": false,
+            "retry": 3,
+            "final": [
+              "7e5af569-d6cf-4c9e-971a-bd636fc1f25d",
+              "ad7a7e09-5f49-4fd5-b1c1-e34135a0ed34",
+              "a4a655c4-649a-4864-9739-40fef6bb97a0"
+            ],
+            "head": {
+              "localSeq": 3,
+              "seal": "79932283"
+            }
+          },
+          "crash": {
+            "eventsBeforeKill": 4,
+            "appendAfterRestart": 5,
+            "end": 5,
+            "before": {
+              "plan": true,
+              "head": true,
+              "rows": true
+            },
+            "blocked": false
+          },
+          "damagedTakeover": {
+            "generationBefore": 1,
+            "result": null,
+            "error": "CORRUPT",
+            "blocked": true
+          }
+        }
+      }
+    },
+    "bFull": {
+      "file": "b/B_ACCEPTANCE_FINAL.txt",
+      "sha256": "60607f3bf739784185dee9119d7fd6e2c88c6db3c58313668320ff51aaa6f1eb",
+      "nodeTests": 103,
+      "nodePass": 103,
+      "nodeFail": 0,
+      "checksPerBrowser": [
+        129,
+        26,
+        10,
+        47,
+        35
+      ],
+      "browserTotal": 247,
+      "sourceHashesVerified": 45,
+      "verifyProcessExit": 0,
+      "note": "verify.py wrote the detailed subprocess log; its final PASS summary was observed on stdout at exit 0."
+    }
+  },
+  "sourceSHA256": {
+    "check.cjs": "bda4a878987998ceebe7c90e9de7fe21b5b839d1c20c94b1f3ab3546f18adced",
+    "p2/backup.mjs": "6e870b94a4ab1845522c9a35e1bdfdc39862e19b1cef2c0438e0e0bb237dc02b",
+    "p2/checks.mjs": "f569a66c0f1920bc7031955d830d98e9442e423b75e99cf8fc85b74be44b303a",
+    "p2/day.mjs": "ffc4c74d5fee558731bf7a386500de868644ca1ed19db6933925286e8ea8a65a",
+    "p2/events.mjs": "1ba511c2b476cca403f3b848028be04d326ff7e460d458ac19140dbc838cb7ea",
+    "p2/learning.mjs": "88ecd9ff5aa8575a31e41c4a009833cdfd90e9ac236e926aa7aeef2dcfc3c196",
+    "p2/parts.mjs": "9dc59aef9d59a0313f64ba3af47e39be4e2466786727225bfad2d00cb47004dd",
+    "p2/planner.mjs": "434375bb257f5ae899287ce321a99df06919b1be6c5b5bb2db6bc7e9178e6ca7",
+    "p2/replay.mjs": "89ec1d5f92ad00ad7905e1ad3b6b3e20cda7187f98460a59cb6cfacdebf9689b",
+    "p2/routes.mjs": "50204914f63c9f53fb388ed808991e0e89b045cfc7b02448e275c2a52e47c105",
+    "p2/schedule.mjs": "19ad8105bda92b76bcaead6faf09c8e9155bf9cb7f23a163e7813632fd7f4a72",
+    "p2/segments.mjs": "ac19fc953a1e201b2e45c75a8e00159d52f0fc149338dc040c87d5ba99653419",
+    "p2/storage.mjs": "911694eff0f9ec010cc2d735c8d400c917bca4e7abe2a7ca977f3947d2f13009",
+    "tests/acceptance.py": "fa6311e4462d81e69a8b3374656c0e9f486a2e5ec3e14338a8b53c4eb4326522",
+    "tests/audit.mjs": "e7a2affecd8df84ffe283fbc176f0a7a3748843d937162b19d2b8fcf66bd8f9f",
+    "tests/backup.test.mjs": "52936a64c9bc7a580ec98f687d301f745a1a697a1ce6674c4209f55bbde56d90",
+    "tests/browser.mjs": "c9c5870d502971776e6c1eb538baac156769c1fbbdf7b2d2586d8864e8fb532a",
+    "tests/browser.py": "56c6d3949de9d7d4ea09835872a409f52415c84a954869a052fdada8c254627a",
+    "tests/checks.test.mjs": "686a2da3dce5e13332be477b32ba364e649b721d2b683b43d1322962df5dda99",
+    "tests/compact.test.mjs": "baaa84abdac546ee843e8be5df88b55616df4026cf6f06f025b4f4f09bdad0f9",
+    "tests/companion.cjs": "2f634eaeabd53920c979c168e8f961c28d818ec043392e3f6455bbcf8aac73c8",
+    "tests/companion_browser.py": "092f413cabd821189f6617eef9272a1e10d2f6b858f5ade9c2ea06b8c1e94b1e",
+    "tests/contract.test.mjs": "8bf7e9a8433846bbcf75c77b57a9a9023810296250862788e2b0452933a3f640",
+    "tests/crash.mjs": "5084f11fa9319d7ebd4adb005f1a62594dd6a08f0ee7c727dad7db8dd3c0f9f7",
+    "tests/crash.py": "99dca453d199c28a233cf32db84fe0916954628cd921b2c289092b6d270548f9",
+    "tests/day.test.mjs": "15f058bd1d0a11bde269471d42a786511dd4a3bb54596b2ab04aa7c4c9b01fde",
+    "tests/decision.mjs": "b6b88b1b8a3a188ad18942d741df8699f5d210e22c1f4227fc8c0fe843d36bdb",
+    "tests/gate-resume.test.mjs": "1a9fe929ce104da1865d297b087883564a93ff23971710a98cd2a92b0cf9dcb4",
+    "tests/lab.mjs": "a971fe364490083aa57f96aed9e16aaa49028753bb5769d55eb1e7921736313e",
+    "tests/learning.test.mjs": "e2b0b6e22823e6a325e70509569ef25131bfefb33ba277c8551ca0e21028f192",
+    "tests/learning_browser.py": "b20c27799466d1b2ecb977754e45a0c2caccb860b8721bd57cc93b92d2421fbb",
+    "tests/parts.mjs": "6ce323f163296eb8806fd8e78e17129de6c4a52b20a414cca7d0369dd4a040dc",
+    "tests/peer.mjs": "09ee18953b5503b0b257982a17e2ca45c7c6259802f6fdcb86dc3f51295c8e44",
+    "tests/perf.mjs": "9d3fa5937deea79245209d06bb3062d49dbc9049fde3af4a23cbc20f414501d7",
+    "tests/plan-shape.test.mjs": "c67307ae6fa1cd16710e5e8c81a1c862edd37eb2474cdb1c8cb1bc0d99c66551",
+    "tests/planner.test.mjs": "ecedf6846e44c9174783e6ffe759f75942240d9beb79a5bf6507c6745b26278e",
+    "tests/races.mjs": "0b12a48ed5ab5eb1b47a8176024e971a1f34d9c443dd32fa62ec38748efcc7e3",
+    "tests/replay.test.mjs": "de003492a3d95ceb10d7e8fb4a7b724438e7dc8b24e64b7c95c8d885b8e606c4",
+    "tests/restore.mjs": "5e917948fb9c751ff3c79847173d224dfa2b013b365467cf5a8ba17b857311cd",
+    "tests/routes.test.mjs": "b101af8b3d7e784ab9217eee5cb2001c6368f7db694072859560043461c3cda2",
+    "tests/scale.mjs": "eeb5de4677f60b25747d45dbdfd87cbed19e0c88f29c170b57cf11ca7e978d65",
+    "tests/schedule.test.mjs": "5399712a3c720a4d20cf755defab449c2fed5a76c93674b4263517555ed31617",
+    "tests/stock.test.mjs": "1d68f8e6d54c925c2dc65c3a02038fdd2b590cf82aa936bbafcedc6b8c7800be",
+    "tests/strict.mjs": "16a7315780f00e6f4b6f1a0512b9ddda5f9eff813f7869091be88f8cb421173a",
+    "tests/transfer.mjs": "a4c61c5a683295969f54f89d26ad8eaeb92349cc93447b7ad5b0a17dd86048f0",
+    "tests/turns.mjs": "1a75e17be27560e1ffb7385df1831ad9b6d4f36e51051f9730033b0991d79f59",
+    "tests/ui-review-guards.py": "0eda34c1b2ea76f0a103a906f6ed346b1069453cb4e2c8f5a1899cbe9c04adeb",
+    "tests/ui-review.cjs": "63e1eb8d7be2f6c7c725405c1e4f2614a912857984d08df29021553463aa5f59",
+    "tests/ui-review.py": "608d87c8abcc5cd27663b1472dcc572f415570b60061f29ac8aafc0152d6ee1c",
+    "tests/verify.py": "36bef6d63a6e21dcc0890c6344d771518a3d634040d5d3fdebe5a4875e08d8c7",
+    "tests/volume.mjs": "4e41cefeb3f120da769037ba69965d2fdebcf9be221257230e367021532cbd82",
+    "web/Bold.woff": "e2a85cf4ebfb5a9cd02a7625bbb6df78d7c2832daebb38e9358989211b1e5a32",
+    "web/Regular.woff": "7f17a63bc642ae23ef795faeb052ab8a6d3a2a2ef2cd4b9051d31ee085b68fc2",
+    "web/atlas.webp": "0204edd559190d41eaefe80fd5502ec439b0d45b7e72b2c0a46a1dea714c6fa4",
+    "web/companion.css": "60dce2b4e4713cf4086a7656f82b5f6e10472bde074789f353a9b74563ae961d",
+    "web/companion.js": "0c56b0a84691d14be44b113854f373f012af58752fad3a8d1fcb707c7599f3e6",
+    "web/course.js": "de7705f50761d3fc7b95c39a9cf08e1de6462c540712cd159d110eb128b9a06c",
+    "web/icon.png": "ff9b3983463fd97fcc2a68a6cc5ecd5ac717c6703bef90954bdcf9f09c6f9244",
+    "web/index.html": "36383ab9852e33a499c311f96cb877b33ce766900e2d8ca3c517bb2760a8b584",
+    "web/journey.js": "a52a8a72dd72aed1cec6ccb9b4d16aa469e34656c17619692823eb6de6f9af8d",
+    "web/path4.js": "20edda3dd5bb01f01f6c323f89def1cacc5fb189793f54bc1a17754fd8b5bd65",
+    "web/play4.js": "4549c509cee68f15a3c9bb45c420bf6e6b49cec150f2f1ad499bb40659273cf7",
+    "web/preview.js": "452311785e3b4992ce046a801c484dbb272683cad508e4ef5e6ce586a6c44823",
+    "web/recall.js": "54deb4aa66a6943d62e3f8cc415befce38835f2035bf06499c359c7615d768b3",
+    "web/sky.webp": "214b3f31aca0c84c8d4f2e0739cce515d85c2fc654663ca8da313340a97bbde3",
+    "web/sound.css": "7ec0a6f447da0bf3b10addd34e80af0544687f36ebf362f73284fce7359a56ec",
+    "web/trip0.webp": "003c824075ad388a2631e43e002a02acfee2cfe7a659be5a550eeb2301e35127",
+    "web/trip1.webp": "a9f0002364f6acea2d9f2fbce274f31889172bd005c55c5585a5b233f5f02f15",
+    "web/trip2.webp": "492aca1cc6c00d4672c38051a3c52a8c1af58a0158b9738106a9a13687732eac",
+    "web/trip3.webp": "57b0b8719d2f25dacdab2cced444398338049c0962c70cdf9072a4c4081a6f89",
+    "web/ui3.css": "840d0c648ad8020172539c4925a3859c055b7ec407f12123152662d54b6344e5",
+    "web/voice.js": "cd2ab208194893ed97d01a8e47dc90bfbe502a96a380a55b9538ad030f35f757"
+  },
+  "images": {
+    "ui/Chrome/correction.png": "e944e713a2c164b6cdced342b8c825b8b8de914d4f3eb0778ea36fc0502ca832",
+    "ui/Chrome/review.png": "6726249ac9c3a19fd48bcc1b8fb7ca4f40b21759c72367c184e1badb74ccfa27",
+    "ui/Chrome/dictionary.png": "4ad53be12e8e966702b4f0d1bd50f479578b5a613e41d40e526ff362950f364b",
+    "ui/Chrome/menu.png": "d5bdab716b5452d3b241c820fc681b97afe78aa4675772e5b75a9d6ef31ea4cc",
+    "ui/Chrome/cat.png": "b5eda25fdf8d6ea58baea2b26a27b06d874728525b24380e3fda241230d8fdf0",
+    "ui/Chrome/exam.png": "65d9d483e01a4489373d1562ac6ed3a4e17c6c18167b251c5802674b97f92305",
+    "ui/Edge/correction.png": "9548491094e331a2a1ee7c17d18a7e7a809eae4950fe9982614481944ef374d8",
+    "ui/Edge/review.png": "48e297db5ebcd9bc0adfce8238038ce8571eff49fbb31e3b378a780cf2ed86cc",
+    "ui/Edge/dictionary.png": "846e79d21be42bdbf1227333c2cceeec80223b2e5978517cd8aab9228c27acbf",
+    "ui/Edge/menu.png": "2fb30718c91f4e9f105bd5d3e372bc147616fb4ee5a20332f6d1f03368160543",
+    "ui/Edge/cat.png": "a717f32ab8b5c17fa5749997027bdc066ad819bea4c47305436a7f87542037a6",
+    "ui/Edge/exam.png": "c9bf4ad86100ff60820b9493ffa970612c7f0349030bd827c94cd6274cd16294",
+    "acceptance/Chrome/layout-360x800.png": "ceecde8b202574ce30747eced9538817f0e62e169e03d47deb17e83f2bf5bb37",
+    "acceptance/Chrome/layout-820x1180.png": "b8d7f9e8d3b22a7a3bb81dbc9f1dcc8bf141015ab4440b35de69224ba95e20b5",
+    "acceptance/Edge/layout-360x800.png": "61efa1a93b45dde9ace99d9a79217edb8db386faaa49ed65825cf20fefdb6c3e",
+    "acceptance/Edge/layout-820x1180.png": "79845f82ca41fd73e2c54bbfb956cf41acbe9746e84f8c6adebf0068ff1d2e19"
+  },
+  "checks": {},
+  "negativeControls": {
+    "Chrome": {
+      "records": [
+        {
+          "case": "missing-observer",
+          "passedRejected": true,
+          "noPassJson": true
+        },
+        {
+          "case": "lost-save",
+          "passedRejected": true,
+          "noPassJson": true
+        },
+        {
+          "case": "dialogue-error",
+          "passedRejected": true,
+          "noPassJson": true
+        }
+      ],
+      "notCountedAsUiPass": true
+    },
+    "Edge": {
+      "records": [
+        {
+          "case": "missing-observer",
+          "passedRejected": true,
+          "noPassJson": true
+        },
+        {
+          "case": "lost-save",
+          "passedRejected": true,
+          "noPassJson": true
+        },
+        {
+          "case": "dialogue-error",
+          "passedRejected": true,
+          "noPassJson": true
+        }
+      ],
+      "notCountedAsUiPass": true
+    }
+  },
+  "nodeInterface": {
+    "v20.15.1": {
+      "file": "node/v20.15.1-interface.tap",
+      "sha256": "255152175fdb834245875dc7ec95225af8bc049bd757e09e67fe5b7def5db43b",
+      "counts": {
+        "tests": 34,
+        "pass": 34,
+        "fail": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    "v24.15.0": {
+      "file": "node/v24.15.0-interface.tap",
+      "sha256": "46f6e46c40d87a65ea817315a698f63fbe2ebf99b5b80fa064c9cdcfa7cb1a8e",
+      "counts": {
+        "tests": 34,
+        "pass": 34,
+        "fail": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    }
+  },
+  "bugFixes": [
+    {
+      "id": "V1-DICT",
+      "status": "FAIL then fixed/PASS",
+      "detail": "Pinyin no longer drops ü; English rejects non-ASCII mixed script; red then green in tests/ui-review.cjs."
+    },
+    {
+      "id": "V1-LABEL",
+      "status": "FAIL then fixed/PASS",
+      "detail": "Card resume badge uses تابع التصحيح when correction is pending; progress report explicitly says أخطاء تحتاج إلى مراجعة; home says مستحق للمراجعة."
+    },
+    {
+      "id": "B-SWITCH",
+      "status": "FAIL then provisional fix/PASS",
+      "detail": "switch used to lock a skill forever. A provisional one-learning-day suspension was implemented and tested (card and planDay). PEDAGOGICAL POLICY APPROVAL PENDING: exact cooldown length is a policy assumption not stated by the prior owner-approved text."
+    },
+    {
+      "id": "B-TAKEOVER",
+      "status": "FAIL then fixed/PASS",
+      "detail": "takeOver now uses full verification; damaged state rejected as CORRUPT without owner/generation write; red failure reproduced (result 2, blocked false) then green."
+    },
+    {
+      "id": "B-CLOCK",
+      "status": "FAIL then fixed/PASS",
+      "detail": "planDay used to exclude clockUnsafe targets permanently; now schedules practice-only training at now with no new material or interval claims, matching plan 02:85. Red then green in tests/learning.test.mjs; old plan/gate tests remain green. Guard for clock earlier than saved plan remains."
+    },
+    {
+      "id": "B-LEGACY",
+      "status": "FAIL then fixed/PASS",
+      "detail": "legacy p2/storage.mjs takeOver now calls inspected inside the readwrite transaction before metadata mutation and rejects invalid profile ids in ownership/takeOver. Four regression checks added to tests/audit.mjs; run in both browsers as part of 129 unique checks."
+    },
+    {
+      "id": "B-SUPPORT",
+      "status": "FAIL then fixed/PASS",
+      "detail": "support detection used the last two distinct practice days even when non-consecutive; now requires actual consecutive days (one-day difference) and a shared help level. Old test that asserted wrong behavior updated, red then green in tests/learning.test.mjs."
+    },
+    {
+      "id": "TEST-COMPANION",
+      "status": "PASS after hardening",
+      "detail": "companion_browser installs early error/write observer and checks it before interaction; 28 checks each browser."
+    }
+  ],
+  "independentReview": {
+    "ui": {
+      "delegation": "deleg_462bc974 task 1",
+      "status": "completed static read-only; supplied four bug/risk groups; all concrete UI code bugs addressed; remaining are NOT TESTED accessibility/device/answer-key coverage."
+    },
+    "bStaticFirst": {
+      "delegation": "deleg_32ef3fda",
+      "status": "completed static; reported permanent switch lock and metadata write on corrupt state in takeOver; both reproduced locally and fixed. The relayed summary was truncated."
+    },
+    "bStaticFollowup": {
+      "delegation": "deleg_414c8974",
+      "status": "completed static read-only after first fixes; confirmed segments takeOver fix did not regress and reported clockUnsafe scheduling lock, legacy storage takeOver audit gap, and one line-273 note on segments.mjs. First two reproduced locally and fixed (B-CLOCK, B-LEGACY). The line-273 note was truncated in the relayed summary and is NOT marked PASS; recorded as a residual review item."
+    }
+  },
+  "residualRisks": [
+    "V1 localStorage compare/write is not atomic across two independent browser processes; only sequential external change was tested.",
+    "V1 interface locale is Arabic only; English/Chinese were tested as learning content inside the RTL Arabic shell. English UI localization is absent.",
+    "Some existing UI test oracles use app-owned .correct classes; only a narrow independent known-answer path is added.",
+    "Dictionary opening median 176-190 ms, P95 215-240 ms on this desktop; navigation P95 about 190 ms. Not a device promise and candidate for optimization.",
+    "B .rah/.json are not encrypted or signed; SHA-256/CRC only detect damage.",
+    "B full replay on 30k events takes seconds (cold audit ~3.8s Chrome; restore of 30,001 events ~15s Chrome); device thresholds not measured.",
+    "B switch one-day return rule is an implementation clarification awaiting owner/pedagogical approval.",
+    "Read-only review note on p2/segments.mjs:273 (sweep catch sets frozen on any error) was truncated in the relayed summary; it was not reproduced, not fixed and not marked PASS. It remains for the next review.",
+    "Additional static-review notes not closed as PASS: remedy vs probe ordering (plan 02:111), transfer=true passed for every probe (plan 02:97/153), last-exposure time after an unmeasured answer, DOMException precedence at segments.mjs:225-226 (defensive/future effect), and some parts/restore tests accepting any error rather than a specific code.",
+    "B engine verify.py enforces Node counts and presence of required test titles, not the exact 247 per-browser count; the evidence publisher verifies the recorded 129+26+10+47+35 for this run but is not a future regression gate.",
+    "Offline cold boot, real device, screen reader, microphone/TTS and independent external restore remain blocked/not tested."
+  ],
+  "evidenceNote": "Zip contains selected synthetic JSON results and screenshots only; no browser profiles, no real learner data. Timings/tests are not additive across rows."
+}

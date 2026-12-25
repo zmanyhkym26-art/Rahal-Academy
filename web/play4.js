@@ -65,6 +65,7 @@ try{
 }catch{pauseSaving('تعذّرت قراءة سجلّ التقدّم.')}
 let L=user.lang,d=user[L],page=0,noticeTimer,activeSound='',voiceList=[],stamp=0;
 const today=()=>new Date().toDateString();
+// Legacy V1: 2 is a practice star, never evidence of independent recall.
 const wordMastered=(record,w)=>record[w[1]]===2;
 const lessonComplete=(record,u)=>u.words.every(w=>wordMastered(record,w))&&!!record.built?.[u.i];
 const mastered=w=>wordMastered(d,w),score=()=>words.filter(mastered).length,complete=u=>lessonComplete(d,u);
@@ -89,23 +90,40 @@ function mark(w,ok){
  save();nav()
 }
 function notify(t){clearTimeout(noticeTimer);$('#toast').textContent=t;noticeTimer=setTimeout(()=>$('#toast').textContent='',4700)}
-function cheer(){for(let i=0;i<18;i++){let star=document.createElement('span');star.className='burst';star.setAttribute('aria-hidden','true');star.textContent=['⭐','✨','🎉'][i%3];star.style.left=Math.random()*94+'vw';star.style.animationDelay=Math.random()*.4+'s';document.body.append(star);setTimeout(()=>star.remove(),2300)}}
+function cheer(){if(window.rahGuide?.quiet()||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;for(let i=0;i<18;i++){let star=document.createElement('span');star.className='burst';star.setAttribute('aria-hidden','true');star.textContent=['⭐','✨','🎉'][i%3];star.style.left=Math.random()*94+'vw';star.style.animationDelay=Math.random()*.4+'s';document.body.append(star);setTimeout(()=>star.remove(),2300)}}
 function nav(){
  $('#nav').innerHTML=btn(icon('logo')+'رحّال','go(0)','brand')+'<div class="tabs">'+tabs.map((t,i)=>btn(icon(icons[i])+t,'go('+i+')',page===i?'on':'')).join('')+'</div>'+btn(icon('star')+score(),'go(3)','star')
 }
-function render(html){closeStudio();stopAudio();stamp++;clearTimeout(noticeTimer);$('#toast').textContent='';nav();$('#app').innerHTML=html;window.scrollTo(0,0)}
+// Re-rendering replaces the active DOM node. Use native buttons for
+// actions, or a focusable landmark that does not add another Tab stop.
+function focusHere(selector,landmark=false,preventScroll=false){
+ const el=$(selector);if(!el)return;
+ if(landmark)el.tabIndex=-1;
+ el.focus?.({preventScroll})
+}
+function render(html,scene='practice'){
+ const moving=!!$('#app').innerHTML;
+ closeStudio();stopAudio();stamp++;clearTimeout(noticeTimer);$('#toast').textContent='';
+ nav();$('#app').innerHTML=html;window.rahGuide?.enter(scene);window.scrollTo(0,0);
+ if(moving)focusHere('#app h1, #app h2, #app h3',true,true)
+}
 function switchLang(n){user.lang=L=n;d=user[n];save();go(page)}
 function lead(){
  let n=Math.min(5,d.day===today()?d.daily?.length||0:0);
  return '<div class="line lead"><div class="langs">'+['الإنجليزية','الصينية'].map((a,i)=>btn('<span class="flag">'+['🇬🇧','🇨🇳'][i]+'</span>'+a,'switchLang('+(i+1)+')',i+1===L?'on':'')).join('')+'</div>'+btn(icon('target')+'<b>هدف اليوم</b>'+bar(n,5)+'<span>'+(n===5?'اكتمل ✓':n+' من 5')+'</span>','go(3)','goal')+'</div>'
 }
 const heading=(title,desc,sym='map')=>'<div class="line heading"><h2>'+icon(sym)+title+'</h2><small>'+desc+'</small></div>';
-function go(n){page=n;let top=lead();if(!n)home(top);if(n===1)dictionary(top);if(n===2)games(top);if(n===3)awards(top)}
+function go(n){
+ page=n;const top=lead();
+ if(!n)return home(top);
+ if(n===1)dictionary(top);if(n===2)games(top);if(n===3)awards(top);
+ window.rahGuide?.show(['','dictionary','games','awards'][n])
+}
 function back(title,act='go(page)'){return '<div class="line">'+btn(icon('right')+'رجوع',act,'link')+'<h3>'+title+'</h3><span>'+(L===1?'🇬🇧':'🇨🇳')+'</span></div>'}
 const audio=(train='')=>'<div class="actions">'+btn(icon('sound')+'استمع','say()','audio')+btn('🐢 ببطء','say(undefined,true)','audio')+(train?speakButton(train):'')+'<button class="audio tune" onclick="configureVoice()" aria-label="إعدادات الصوت">'+icon('sliders')+'</button></div>';
 const target=w=>'<b class="foreign" dir="ltr" lang="'+(L===1?'en':'zh-CN')+'">'+w[L]+'</b>'+(L===2?'<div class="pin" dir="ltr">'+w[3]+'</div>':'');
-function board(title,index,total,body){
- render('<div class="lesson">'+back(title)+bar(index+1,total)+'<section class="box"><small>'+(index+1)+' من '+total+'</small>'+body+'</section></div>')
+function board(title,index,total,body,scene){
+ render('<div class="lesson">'+back(title)+bar(index+1,total)+'<section class="box"><small>'+(index+1)+' من '+total+'</small>'+body+'</section></div>',scene)
 }
 let unit,position;
 let filterIndex=-1;
@@ -117,79 +135,160 @@ function setFilter(i){filterIndex=i;listWords()}
 function normalize(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u064b-\u065f\s]/g,'')}
 function listWords(){let q=normalize($('.field').value);$('#entries').innerHTML=(filterIndex<0?words:units[filterIndex].words).filter(w=>normalize(w[0]+w[L]+(L===2?w[3]:'')).includes(q)).map(w=>{let i=words.indexOf(w);return '<div class="wordwrap">'+btn('<span>'+pictures[i]+'</span><b dir="ltr">'+w[L]+'</b>'+(L===2?'<small dir="ltr">'+w[3]+'</small>':'')+'<div>'+w[0]+'</div>'+icon('sound'),'say(words['+i+'][L])','entry')+speakButton('practice(words['+i+'])','mini')+'</div>'}).join('')||'<p>جرّب كلمة أخرى أو اختر «الكل».</p>'}
 function games(top){
- let items=[['🎙️','استوديو النطق','استمع وانطق وقارن','speechRound()'],['📖','نادي القصص','اقرأ واستمع ثم أجب','library()'],['📝','إملاء','اكتب ما تسمع','dictation()'],['🧩','طابق البطاقات','صِل كل كلمة بمعناها','matchGame()'],['🎧','اسمع واختر','ميّز الكلمة من صوتها','startQuiz(0)'],['🧱','ركّب الجملة','رتّب الكلمات من اليسار','build(stage()*12)'],['🔍','صيد المعاني','اعثر على المعنى بالعربية','startQuiz(1)'],['🎯','تحدّي الترجمة','اختر الكلمة بلغة الدرس','startQuiz(2)'],['🔁','مراجعة الأخطاء',errors().length+' للمراجعة','startQuiz(3)'],['✍️',L===1?'حروف وكتابة':'النغمات والكتابة','تدرّب بإصبعك','basics(0)']];
+ let items=[['🪄','تذكّر ثم قارن','كلمة أو جملة بلا خيارات','recallMenu()'],['🎙️','استوديو النطق','استمع وانطق وقارن','speechRound()'],['📖','نادي القصص','اقرأ واستمع ثم أجب','library()'],['📝','إملاء','اكتب ما تسمع','dictation()'],['🧩','طابق البطاقات','صِل كل كلمة بمعناها','matchGame()'],['🎧','اسمع واختر','ميّز الكلمة من صوتها','startQuiz(0)'],['🧱','ركّب الجملة','رتّب الكلمات من اليسار','build(stage()*12)'],['🔍','صيد المعاني','اعثر على المعنى بالعربية','startQuiz(1)'],['🎯','تحدّي الترجمة','اختر الكلمة بلغة الدرس','startQuiz(2)'],['🔁','مراجعة الأخطاء',errors().length+' للمراجعة','startQuiz(3)'],['✍️',L===1?'حروف وكتابة':'النغمات والكتابة','تدرّب بإصبعك','basics(0)']];
  render(top+stageBar()+heading('ساحة الألعاب','اختر تحدّيك','game')+'<div class="grid">'+items.map(([e,t,s,a])=>btn('<span class="badge">'+e+'</span><h3>'+t+'</h3><small>'+s+'</small>',a,'card game')).join('')+'</div>')
 }
 function awards(top){
  let n=score(),u=units.filter(complete).length,badges=[['🌱','أول نجمة',n>0],['🧭','أكمل محطّة',u>0],['🧩','بطل المطابقة',d.match],['💬','ركّب جملة',d.build],['🚀','اجمع ٣٠ نجمة',n>=30],['🏆','أكمل الرحلة',u===60]];
- render(top+heading('إنجازاتي','لكل لغة سجلّها','cup')+'<div class="reportEntry">'+btn('تقرير تقدّمي','openProgress()')+'<span>الإنجليزية والصينية في تقرير واحد</span></div>'+'<div class="box"><h2>هدف اليوم</h2><p class="dim">أجب بشكل صحيح عن خمس كلمات مختلفة اليوم.</p><div class="two"><div class="stat"><strong>'+n+'/365</strong>نجوم الكلمات</div><div class="stat"><strong>'+u+'/60</strong>محطّات مكتملة</div></div><p class="dim">تحصل على نجمة لكل كلمة تجيب عنها بشكل صحيح. إذا أخطأت، استعد نجمتك من مراجعة الأخطاء.</p><div class="actions">'+btn('مراجعة الأخطاء ('+errors().length+')','startQuiz(3)','btn pale')+btn('تحدّي اليوم','startQuiz(1)')+'</div></div>'+voiceReport()+report()+'<div class="grid">'+badges.map(([e,t,b])=>'<div class="card flex"><div class="earned">'+(b?e:'🔒')+'</div><div><h3>'+t+'</h3><small>'+(b?'حصلت على الوسام':'لم تحصل عليه بعد')+'</small></div></div>').join('')+'</div>')
+ render(top+heading('إنجازاتي','لكل لغة سجلّها','cup')+'<div class="reportEntry">'+btn('تقرير تقدّمي','openProgress()')+'<span>الإنجليزية والصينية في تقرير واحد</span></div>'+'<div class="box"><h2>هدف اليوم</h2><p class="dim">أجب بشكل صحيح عن خمس كلمات مختلفة اليوم.</p><div class="two"><div class="stat"><strong>'+n+'/365</strong>نجوم التدريب</div><div class="stat"><strong>'+u+'/60</strong>محطّات مكتملة</div></div><p class="dim">النجمة للتدريب، حتى مع تلميح أو بعد تصحيح. جرّب تذكّر الكلمة غدًا دون خيارات. يمكنك استعادة النجمة من مراجعة الأخطاء.</p><div class="actions">'+btn('مراجعة الأخطاء ('+errors().length+')','startQuiz(3)','btn pale')+btn('تحدّي اليوم','startQuiz(1)')+'</div></div>'+voiceReport()+report()+'<div class="grid">'+badges.map(([e,t,b])=>'<div class="card flex"><div class="earned">'+(b?e:'🔒')+'</div><div><h3>'+t+'</h3><small>'+(b?'حصلت على الوسام':'لم تحصل عليه بعد')+'</small></div></div>').join('')+'</div>')
 }
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-let mode,deck,miss,locked;
-function startQuiz(m,i=-1,items=null){
- unit=i;mode=m;let list=items||(i>=0?units[i].words:m===3?errors():shuffle(stagePool()).slice(0,8));
+// Keep each question in its own lesson, even in a mixed review. Prefer
+// near neighbours over names or objects that happen to share the lesson.
+const topicOf=new Map(units.flatMap(u=>u.words.map(w=>[w,u.words])));
+const peers=new Map();
+for(const family of [
+ ['I','You','He','She'],['Eleven','Twelve','Thirteen','Twenty'],
+ ['Older brother','Older sister','Younger brother','Younger sister'],
+ ['Book','Pencil','Schoolbag'],['Teacher','Student'],['Hot','Cold'],
+ ['Kitchen','Bedroom','Bathroom','Living room'],['Notebook','Ruler','Eraser','Ballpoint pen'],
+ ['Big','Small'],['Tall','Short in height'],['Fast','Slow'],['Left','Right','Straight ahead'],
+ ['Tomato','Potato','Carrot','Onion'],['Soup','Noodles','Chicken meat','Beef'],
+ ['Yesterday','Today','Tomorrow','Now'],['Always','Often','Sometimes','Never'],
+ ['Bigger','Smaller','Taller','Shorter in height'],['Faster','Slower'],
+ ['First','Then','Finally'],['Wash','Cut','Mix'],['Interesting','Boring','Easy','Difficult'],
+ ['Engineer','Pilot','Scientist']
+])for(const key of family)peers.set(key,family);
+function wordOptions(w,side,listen){
+ const family=peers.get(w[1])||[],near=v=>Number(family.includes(v[1]));
+ const candidates=shuffle(topicOf.get(w)).sort((a,b)=>near(b)-near(a));
+ const options=[w];
+ for(const v of candidates){
+  if(options.some(o=>normalize(o[side])===normalize(v[side])||
+    (listen&&L===2&&normalize(o[3])===normalize(v[3]))))continue;
+  options.push(v);
+  if(options.length===4)break;
+ }
+ return shuffle(options)
+}
+// A paused lesson lives only in this page. Do not serialize a shuffled
+// question or turn V1's [lesson,card] bookmark into a different format.
+const lessonQuizzes=[null,new Map(),new Map()];
+let quiz;
+const pendingLesson=i=>lessonQuizzes[L].get(i);
+function resumeLesson(i){
+ const saved=pendingLesson(i);
+ if(!saved)return learn(i);
+ quiz=saved;question()
+}
+function startQuiz(mode,unit=-1,items=null,retry=!!items&&unit>=0){
+ if(unit>=0&&pendingLesson(unit))return resumeLesson(unit);
+ const list=items||(unit>=0?units[unit].words:mode===3?errors():shuffle(stagePool()).slice(0,8));
  if(!list.length)return notify('ما عندك أخطاء الآن! جرّب تحدّيًا آخر.');
- deck=shuffle(list);position=0;miss=[];question()
+ quiz={mode,unit,deck:shuffle(list),position:0,miss:[],options:null,selected:null,revealed:false,retry};
+ if(unit>=0)lessonQuizzes[L].set(unit,quiz);
+ question()
 }
 function question(){
- locked=false;let w=deck[position];activeSound=w[L];
- let group=unit<0?stagePool():units[unit].words,opts=shuffle([w,...shuffle(group.filter(a=>a!==w&&(mode!==0||L!==2||normalize(a[3])!==normalize(w[3])))).slice(0,3)]);
- let body='<div>'+(mode===2?'<h2>'+w[0]+'</h2>':mode===0?'<div id="hint">'+btn('عرض الكلمة','reveal()','link')+'</div>':target(w))+'</div>'+(mode===2?'':audio())+'<div class="choices">'+opts.map(a=>btn('<span dir="auto">'+a[mode===2?L:0]+'</span>','answer('+words.indexOf(a)+',this)','choice'+(a===w?' correct':''))).join('')+'</div><div role="status" id="feedback" class="feedback"></div>';
- board(['اسمع واختر','ما معنى الكلمة؟','اختر الترجمة','مراجعة الأخطاء'][mode],position,deck.length,body);
+ const {unit,mode,deck,position,selected}=quiz,w=deck[position];activeSound=w[L];
+ quiz.options??=wordOptions(w,mode===2?L:0,mode===0);
+ const cue=mode===2?'<h2>'+w[0]+'</h2>':mode===0?'<div id="hint">'+(quiz.revealed?target(w):btn('عرض الكلمة','reveal()','link'))+'</div>':target(w);
+ const options=quiz.options.map(a=>btn('<span dir="auto">'+a[mode===2?L:0]+'</span>','answer('+words.indexOf(a)+',this)','choice'+(a===w?' correct':''))).join('');
+ const note=unit>=0?'يمكنك المتابعة من رحلتي. بعد تحديث الصفحة أو إغلاقها تبدأ جولة جديدة.':'هذه جولة تدريب. تبدأ من جديد عند مغادرتها.';
+ const title=['اسمع واختر','ما معنى الكلمة؟','اختر الترجمة','مراجعة الأخطاء'][mode];
+ const body='<div id="quizCue" role="group" aria-describedby="quizPrompt" aria-label="'+title+' · '+(position+1)+' من '+deck.length+'"><div id="quizPrompt">'+cue+'</div></div>'+(mode===2?'':audio())+
+  '<div class="choices">'+options+'</div><div role="status" id="feedback" class="feedback"></div><small class="roundNote">'+note+'</small>';
+ board(title,position,deck.length,body);
+ if(selected!==null)return paintAnswer(true);
+ window.rahGuide?.show(mode===0?'listen':'question');
+ focusHere('#quizCue',true);
  if(!mode)say()
 }
-function reveal(){$('#hint').innerHTML=target(deck[position])}
+function reveal(){
+ quiz.revealed=true;window.rahGuide?.show('revealed');$('#hint').innerHTML=target(quiz.deck[quiz.position]);focusHere('#hint',true)
+}
 function answer(i,b){
- if(locked)return;locked=true;let w=deck[position],ok=w===words[i];if(!mode)reveal();
- if(!ok){miss.push(w);b.classList.add('bad')}
- $('.correct').classList.add('good');document.querySelectorAll('.choice').forEach(e=>e.disabled=true);mark(w,ok);
- let f=$('#feedback');f.classList.add(ok?'good':'bad');
- f.innerHTML='<strong>'+(ok?'أحسنت! ⭐':'حاول تذكّرها هكذا')+'</strong><div><bdi>'+w[L]+'</bdi> · '+w[0]+'</div><div class="actions">'+btn(icon('sound')+' اسمعها','say()','audio')+btn(position===deck.length-1?'النتيجة':'التالي '+icon('left'),'advance()')+'</div>';f.scrollIntoView({block:'nearest'})
+ if(quiz.selected!==null||b.disabled||!quiz.options.includes(words[i]))return;
+ const w=quiz.deck[quiz.position],ok=w===words[i];
+ quiz.selected=i;
+ if(!ok)quiz.miss.push(w);
+ mark(w,ok);paintAnswer()
+}
+function paintAnswer(restored=false){
+ const {mode,position,deck,selected,options,retry,revealed}=quiz,w=deck[position],ok=w===words[selected];
+ if(!mode)$('#hint').innerHTML=target(w);
+ document.querySelectorAll('.choice').forEach((b,k)=>{
+  b.disabled=true;
+  if(options[k]===w)b.classList.add('good');
+  else if(options[k]===words[selected])b.classList.add('bad');
+ });
+ window.rahGuide?.show(restored?'resume':!ok?'retry':revealed||mode===3||retry?'reviewed':'correct');
+ const message=!ok?'قارن إجابتك بالصواب':revealed?'اختيار صحيح بعد عرض الكلمة':mode===3||retry?'تدريب صحيح بعد المراجعة':'اختيار صحيح';
+ const f=$('#feedback');f.classList.add(ok?'good':'bad');
+ f.innerHTML='<div id="correction"><strong>'+message+(ok?' · نجمة تدريب ⭐':'')+'</strong><div><bdi>'+w[L]+'</bdi> · '+w[0]+'</div></div><div class="actions">'+btn(icon('sound')+' اسمعها','say()','audio')+btn(position===deck.length-1?'النتيجة':'التالي '+icon('left'),'advance()')+'</div>';
+ $('#feedback .btn').setAttribute('aria-describedby','correction');
+ f.scrollIntoView({block:'nearest'});focusHere('#feedback .btn')
 }
 function advance(){
- if(++position<deck.length)return question();
- if(unit>=0&&!miss.length){delete d.bookmark;save();if(!d.built?.[unit])return build(unit,true);return unitDone(unit)}
- finish('أجبت بشكل صحيح عن '+(deck.length-miss.length)+' من '+deck.length,miss.length?btn('راجع أخطاء الجولة','startQuiz(mode,unit,miss)'):btn('ركّب جملة','build('+(unit<0?0:unit)+')'),!miss.length)
+ if(quiz.selected===null||quiz.position>=quiz.deck.length)return;
+ const {unit,deck,miss}=quiz;
+ quiz.selected=null;quiz.options=null;quiz.revealed=false;
+ if(++quiz.position<deck.length)return question();
+ if(unit>=0){
+  lessonQuizzes[L].delete(unit);
+  if(!miss.length)return unitDone(unit)
+ }
+ finish('أجبت بشكل صحيح عن '+(deck.length-miss.length)+' من '+deck.length,miss.length?btn('راجع أخطاء الجولة','startQuiz(quiz.mode,quiz.unit,quiz.miss,true)'):btn('ركّب جملة','build('+(unit<0?0:unit)+')'),!miss.length)
 }
 function finish(title,extra,perfect=true){
- render('<section class="box"><div class="symbol">'+(perfect?'🏆':'💪')+'</div><h2>'+title+'</h2><div class="actions">'+extra+btn('محطّات الرحلة','go(0)','btn pale')+btn('الألعاب','go(2)','btn pale')+'</div></section>');if(perfect)cheer()
+ render('<section class="box"><div class="symbol">'+(perfect?'🏆':'💪')+'</div><h2>'+title+'</h2><div class="actions">'+extra+btn('محطّات الرحلة','go(0)','btn pale')+btn('الألعاب','go(2)','btn pale')+'</div></section>',perfect?'complete':'practiceMore');if(perfect)cheer()
 }
-let matched,first,tries;
+let matched,first,tries,locked;
 function matchGame(){
  matched=0;first=null;tries=0;locked=false;
  let sample=shuffle(stagePool()).slice(0,4),a=shuffle(sample),b=shuffle(sample);
  const card=(w,side)=>btn('<span dir="auto">'+w[side?L:0]+'</span>'+(side&&L===2?'<small dir="ltr">'+w[3]+'</small>':''),'matchPick(this,'+words.indexOf(w)+','+side+')','pair');
- render('<div class="lesson">'+back('طابق البطاقات')+'<section class="box"><h3>اختر الكلمة ومعناها من العمود الآخر</h3><div class="pairs">'+a.map((w,i)=>card(w,0)+card(b[i],1)).join('')+'</div><p id="pairMsg" role="status">٠ من ٤ أزواج</p></section></div>')
+ render('<div class="lesson">'+back('طابق البطاقات')+'<section class="box"><h3>اختر الكلمة ومعناها من العمود الآخر</h3><div class="pairs">'+a.map((w,i)=>card(w,0)+card(b[i],1)).join('')+'</div><p id="pairMsg" role="status">٠ من ٤ أزواج</p></section></div>','pairs')
 }
 function matchPick(el,i,side){
  if(locked||el.disabled)return;if(side)say(words[i][L]);
  if(!first||first.side===side){first?.el.classList.remove('selected');el.classList.add('selected');first={el,i,side};return}
  let one=first;first=null;tries++;one.el.classList.remove('selected');let ok=one.i===i;
  [one.el,el].forEach(e=>{e.classList.add(ok?'good':'bad');if(ok)e.disabled=true});
+ window.rahGuide?.show(ok?'pairWin':'pairRetry');
  if(ok){matched++;mark(words[i],true);$('#pairMsg').textContent='أحسنت! '+matched+' من 4 أزواج';
+ if(matched<4)focusHere('.pair:not(:disabled)');
  if(matched===4){d.match=true;save();finish('طابقت أربعة أزواج في '+tries+' محاولات',btn('جولة جديدة','matchGame()'))}}
  else{locked=true;$('#pairMsg').textContent='جرّب زوجًا آخر';setTimeout(()=>{[one.el,el].forEach(e=>e.classList.remove('bad'));locked=false},650)}
 }
 let tokens,picked,solution,sentence;
 let guided=false;function build(i,fromLesson=false){guided=fromLesson;
  sentence=i;let row=scenes[i];solution=row[L].replace(/[.!?]/g,'').split(' ');activeSound=L===1?row[1]:row[2].replaceAll(' ','');tokens=shuffle(solution);if(tokens.join()===solution.join())tokens.reverse();picked=[];
- render('<div class="lesson">'+back('ركّب الجملة')+'<section class="box"><small>الجملة '+(i+1)+' من 60</small><h2>'+row[0]+'</h2><p class="dim">اضغط الكلمات بالترتيب من اليسار. اضغط الكلمة مرة أخرى لإرجاعها.</p><div class="tray answer" dir="ltr" id="sentence"></div><div class="tray" dir="ltr" id="tokens"></div><div id="check" role="status"></div></section></div>');showTokens()
+ render('<div class="lesson">'+back('ركّب الجملة')+'<section class="box"><small>الجملة '+(i+1)+' من 60</small><h2>'+row[0]+'</h2><p class="dim">اضغط الكلمات بالترتيب من اليسار. اضغط الكلمة مرة أخرى لإرجاعها.</p><div class="tray answer" dir="ltr" id="sentence"></div><div class="tray" dir="ltr" id="tokens"></div><div id="check" role="status"></div></section></div>','build');showTokens()
 }
 function showTokens(){
  $('#sentence').innerHTML=picked.map(i=>btn(tokens[i],'removeToken('+i+')','token')).join('')||'<small>ابدأ هنا</small>';
  $('#tokens').innerHTML=tokens.map((t,i)=>picked.includes(i)?'':btn(t,'pickToken('+i+')','token')).join('');
  let full=picked.length===tokens.length,ok=full&&picked.map(i=>tokens[i]).join(' ')===solution.join(' ');
  $('#check').innerHTML=ok?'<h3>جملة صحيحة! ⭐</h3>'+(L===2?'<p dir="ltr" class="pin">'+scenes[sentence][3]+'</p>':'')+audio('practice(scenes[sentence])')+'<div class="actions">'+btn(guided?'تابع رحلتك':sentence===59?'أنهيت الجمل':'الجملة التالية',guided?'unitDone(sentence)':sentence===59?'go(2)':'build(sentence+1)')+'</div>':(full?'<p>الترتيب يحتاج تعديلًا. استمع ثم جرّب مرة أخرى.</p>':'')+audio()+btn('تلميح','hint()','link')+'<div id="tip"></div>';
+ window.rahGuide?.show(ok?'sentence':full?'reorder':'build');
  if(ok){d.built??={};d.built[sentence]=true;d.build=true;save();cheer();document.querySelectorAll('.answer button').forEach(b=>b.disabled=true)}
 }
-function hint(){let j=solution.findIndex((s,i)=>s!==tokens[picked[i]]);$('#tip').textContent='الكلمة رقم '+(j+1)+' هي '+solution[j]}
-function pickToken(i){picked.push(i);showTokens()}
-function removeToken(i){picked=picked.filter(x=>x!==i);showTokens()}
+function hint(){window.rahGuide?.show('hint');let j=solution.findIndex((s,i)=>s!==tokens[picked[i]]);$('#tip').textContent='الكلمة رقم '+(j+1)+' هي '+solution[j]}
+function pickToken(i){
+ picked.push(i);showTokens();
+ if(picked.length<tokens.length)focusHere('#tokens button');
+ else focusHere('#check .btn, #sentence button:not(:disabled):last-child')
+}
+function removeToken(i){
+ picked=picked.filter(x=>x!==i);showTokens();
+ focusHere('#tokens button[onclick="pickToken('+i+')"]')
+}
 let basicIndex=0;
 function basics(i){
  basicIndex=i;let zh=L===2,letter=String.fromCharCode(65+i),t=tones[i],char=zh?t[0]:letter+' '+letter.toLowerCase();activeSound=zh?t[0]:letter+'. '+letters[i];
  let intro=zh?'<h2 dir="ltr">'+t[0]+' · '+t[1]+' '+t[4]+'</h2><p>'+t[2]+' · نغمة '+t[3]+'</p><small>الصوت ma يتغيّر مع النغمة. جرّب الأزرار الخمسة.</small>':'<h2 dir="ltr">'+char+' · '+letters[i]+'</h2><p>'+abc[i].replace('_',' ')+'</p>'+(i===23?'<small>الحرف X في آخر الكلمة Box</small>':'');
- render('<div class="lesson">'+back(zh?'نغمات الصينية':'الحروف الإنجليزية')+'<section class="box">'+intro+audio('practiceBasics()')+'<div class="letters" dir="ltr">'+(zh?tones.map(t=>t[1]):Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZ')).map((a,n)=>btn(a,'basicSelect('+n+')',i===n?'on':'')).join('')+'</div><h3>تتبّع الشكل بإصبعك</h3><canvas width="720" height="720" dir="ltr" aria-label="لوحة للتدرّب على الكتابة"></canvas><div class="actions">'+btn('امسح اللوحة','basics(basicIndex)','btn pale')+btn('التالي','basics((basicIndex+1)%'+(zh?5:26)+')')+'</div></section></div>');
+ render('<div class="lesson">'+back(zh?'نغمات الصينية':'الحروف الإنجليزية')+'<section class="box">'+intro+audio('practiceBasics()')+'<div class="letters" dir="ltr">'+(zh?tones.map(t=>t[1]):Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZ')).map((a,n)=>btn(a,'basicSelect('+n+')',i===n?'on':'')).join('')+'</div><h3>تتبّع الشكل بإصبعك</h3><canvas width="720" height="720" dir="ltr" aria-label="لوحة للتدرّب على الكتابة"></canvas><div class="actions">'+btn('امسح اللوحة','basics(basicIndex)','btn pale')+btn('التالي','basics((basicIndex+1)%'+(zh?5:26)+')')+'</div></section></div>',zh?'tones':'letters');
  let c=$('canvas'),ctx=c.getContext('2d'),pointer=null;
  ctx.strokeStyle='#dfebfb';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,360);ctx.lineTo(720,360);ctx.moveTo(360,0);ctx.lineTo(360,720);ctx.stroke();
  ctx.fillStyle='#c3d6ed';ctx.font=zh?'500px sans-serif':'bold 295px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(char,360,375,660);

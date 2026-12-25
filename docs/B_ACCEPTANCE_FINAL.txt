@@ -1,0 +1,868 @@
+node -v (0.09s)
+v20.15.1
+
+python.exe --version (0.08s)
+Python 3.14.9
+
+node check.cjs (0.51s)
+PASS - assets, curriculum, progress thresholds, languages, demo storage isolation
+PASS - bilingual report, empty/demo/full records, zero vs missing, next steps, read-only dialog
+
+node --check p2/backup.mjs (0.18s)
+
+
+node --check p2/checks.mjs (0.19s)
+
+
+node --check p2/day.mjs (0.17s)
+
+
+node --check p2/events.mjs (0.13s)
+
+
+node --check p2/learning.mjs (0.16s)
+
+
+node --check p2/parts.mjs (0.19s)
+
+
+node --check p2/planner.mjs (0.16s)
+
+
+node --check p2/replay.mjs (0.16s)
+
+
+node --check p2/routes.mjs (0.16s)
+
+
+node --check p2/schedule.mjs (0.14s)
+
+
+node --check p2/segments.mjs (0.17s)
+
+
+node --check p2/storage.mjs (0.16s)
+
+
+node --check tests/audit.mjs (0.18s)
+
+
+node --check tests/backup.test.mjs (0.20s)
+
+
+node --check tests/browser.mjs (0.15s)
+
+
+node --check tests/checks.test.mjs (0.13s)
+
+
+node --check tests/compact.test.mjs (0.17s)
+
+
+node --check tests/contract.test.mjs (0.15s)
+
+
+node --check tests/crash.mjs (0.17s)
+
+
+node --check tests/day.test.mjs (0.18s)
+
+
+node --check tests/decision.mjs (0.16s)
+
+
+node --check tests/gate-resume.test.mjs (0.15s)
+
+
+node --check tests/lab.mjs (0.18s)
+
+
+node --check tests/learning.test.mjs (0.17s)
+
+
+node --check tests/parts.mjs (0.17s)
+
+
+node --check tests/peer.mjs (0.17s)
+
+
+node --check tests/perf.mjs (0.16s)
+
+
+node --check tests/plan-shape.test.mjs (0.16s)
+
+
+node --check tests/planner.test.mjs (0.16s)
+
+
+node --check tests/races.mjs (0.16s)
+
+
+node --check tests/replay.test.mjs (0.14s)
+
+
+node --check tests/restore.mjs (0.17s)
+
+
+node --check tests/routes.test.mjs (0.17s)
+
+
+node --check tests/scale.mjs (0.14s)
+
+
+node --check tests/schedule.test.mjs (0.12s)
+
+
+node --check tests/stock.test.mjs (0.13s)
+
+
+node --check tests/strict.mjs (0.14s)
+
+
+node --check tests/transfer.mjs (0.15s)
+
+
+node --check tests/turns.mjs (0.13s)
+
+
+node --check tests/volume.mjs (0.15s)
+
+
+PASS static module isolation
+
+node --test --test-reporter=tap tests/backup.test.mjs tests/checks.test.mjs tests/compact.test.mjs tests/contract.test.mjs tests/day.test.mjs tests/gate-resume.test.mjs tests/learning.test.mjs tests/plan-shape.test.mjs tests/planner.test.mjs tests/replay.test.mjs tests/routes.test.mjs tests/schedule.test.mjs tests/stock.test.mjs (2.05s)
+TAP version 13
+# Subtest: unordered profiles yield one canonical file; noncanonical input is rejected
+ok 1 - unordered profiles yield one canonical file; noncanonical input is rejected
+  ---
+  duration_ms: 57.9574
+  ...
+# Subtest: canonical bounded backup roundtrip, with independent head and projection
+ok 2 - canonical bounded backup roundtrip, with independent head and projection
+  ---
+  duration_ms: 12.4897
+  ...
+# Subtest: even a recomputed digest cannot legitimize a gap or incompatible format
+ok 3 - even a recomputed digest cannot legitimize a gap or incompatible format
+  ---
+  duration_ms: 33.404
+  ...
+# Subtest: 13 week and month distinguish elapsed from no exposure, merge due and do not repeat
+ok 4 - 13 week and month distinguish elapsed from no exposure, merge due and do not repeat
+  ---
+  duration_ms: 43.1143
+  ...
+# Subtest: 14 partial gate retains only valid passes and retries U only after recovery
+ok 5 - 14 partial gate retains only valid passes and retries U only after recovery
+  ---
+  duration_ms: 254.1476
+  ...
+# Subtest: 14 a later withdrawal preserves the original gate stamp and evidence
+ok 6 - 14 a later withdrawal preserves the original gate stamp and evidence
+  ---
+  duration_ms: 19.4479
+  ...
+# Subtest: 14 a withdrawal excludes new and pending gate questions at the cutoff
+ok 7 - 14 a withdrawal excludes new and pending gate questions at the cutoff
+  ---
+  duration_ms: 17.0733
+  ...
+# Subtest: 14 no average, hinted or unreserved credit, no second daily gate, open item resumes
+ok 8 - 14 no average, hinted or unreserved credit, no second daily gate, open item resumes
+  ---
+  duration_ms: 85.4716
+  ...
+# Subtest: compact history: old imports, interleaved open attempts, no duplicated contexts
+ok 9 - compact history: old imports, interleaved open attempts, no duplicated contexts
+  ---
+  duration_ms: 933.2196
+  ...
+# Subtest: compact file: reject truncation, re-signed corruption, noncanonical input and oversized structures
+ok 10 - compact file: reject truncation, re-signed corruption, noncanonical input and oversized structures
+  ---
+  duration_ms: 702.0331
+  ...
+# Subtest: reservation binds a unique attempt to a versioned, immutable presentation
+ok 11 - reservation binds a unique attempt to a versioned, immutable presentation
+  ---
+  duration_ms: 23.9135
+  ...
+# Subtest: scope separates two profiles, tracks, subjects and skill versions
+ok 12 - scope separates two profiles, tracks, subjects and skill versions
+  ---
+  duration_ms: 1.3538
+  ...
+# Subtest: hint and answer retain attempt and presentation; zero is measured, null is not
+ok 13 - hint and answer retain attempt and presentation; zero is measured, null is not
+  ---
+  duration_ms: 2.4023
+  ...
+# Subtest: reject unknown protocol, raw fields, nested strings and invalid evidence
+ok 14 - reject unknown protocol, raw fields, nested strings and invalid evidence
+  ---
+  duration_ms: 5.9439
+  ...
+# Subtest: predecessor cannot alias reserved IDs and reason must match measurement
+ok 15 - predecessor cannot alias reserved IDs and reason must match measurement
+  ---
+  duration_ms: 5.4004
+  ...
+# Subtest: 12 selection uses actual journal deadlines, not input order or fabricated caller reasons
+ok 16 - 12 selection uses actual journal deadlines, not input order or fabricated caller reasons
+  ---
+  duration_ms: 96.0022
+  ...
+# Subtest: 12 a raw review order must not be mislabeled oldest by the serializer
+ok 17 - 12 a raw review order must not be mislabeled oldest by the serializer
+  ---
+  duration_ms: 1.9557
+  ...
+# Subtest: 12/14 a complete eligible gate replaces reviews and resumes with the same slots
+ok 18 - 12/14 a complete eligible gate replaces reviews and resumes with the same slots
+  ---
+  duration_ms: 49.228
+  ...
+# Subtest: 12/13 probe substitutes due review and never consumes a second slot
+ok 19 - 12/13 probe substitutes due review and never consumes a second slot
+  ---
+  duration_ms: 10.345
+  ...
+# Subtest: 10/12 begin at a missing prerequisite, then measure it; no free diagnostic stamp
+ok 20 - 10/12 begin at a missing prerequisite, then measure it; no free diagnostic stamp
+  ---
+  duration_ms: 13.4275
+  ...
+# Subtest: 11/12 two matching errors select remedy, next day is a fresh measure, not another automatic cycle
+ok 21 - 11/12 two matching errors select remedy, next day is a fresh measure, not another automatic cycle
+  ---
+  duration_ms: 14.1295
+  ...
+# Subtest: 10/12 a diagnostic cannot strand a target or fabricate mastery; optional short practice
+ok 22 - 10/12 a diagnostic cannot strand a target or fabricate mastery; optional short practice
+  ---
+  duration_ms: 8.6563
+  ...
+# Subtest: 12 stale scope, time or false safety signal cannot unlock another day
+ok 23 - 12 stale scope, time or false safety signal cannot unlock another day
+  ---
+  duration_ms: 5.9785
+  ...
+# Subtest: between gate items a short next day resumes the saved slot without reselection or deferral
+ok 24 - between gate items a short next day resumes the saved slot without reselection or deferral
+  ---
+  duration_ms: 112.9304
+  ...
+# Subtest: direct rejects a new day's plan between gate items
+ok 25 - direct rejects a new day's plan between gate items
+  ---
+  duration_ms: 32.0361
+  ...
+# Subtest: replayWith rejects a new day's plan between gate items
+ok 26 - replayWith rejects a new day's plan between gate items
+  ---
+  duration_ms: 49.7876
+  ...
+# Subtest: only the exact next reserved gate item can cross days; F then R/U earn their actual answer IDs
+ok 27 - only the exact next reserved gate item can cross days; F then R/U earn their actual answer IDs
+  ---
+  duration_ms: 153.2628
+  ...
+# Subtest: the finishing learning day belongs to the resumed gate, even on another track
+ok 28 - the finishing learning day belongs to the resumed gate, even on another track
+  ---
+  duration_ms: 54.6445
+  ...
+# Subtest: a stale F answer earns nothing across midnight but does not discard fresh R/U evidence
+ok 29 - a stale F answer earns nothing across midnight but does not discard fresh R/U evidence
+  ---
+  duration_ms: 67.7683
+  ...
+# Subtest: seven days expires F credit, not the pinned stock or the two remaining slots
+ok 30 - seven days expires F credit, not the pinned stock or the two remaining slots
+  ---
+  duration_ms: 69.3542
+  ...
+# Subtest: form 2 survives daily selection, serialization, replay and the cross-day stamp
+ok 31 - form 2 survives daily selection, serialization, replay and the cross-day stamp
+  ---
+  duration_ms: 63.884
+  ...
+# Subtest: neither direct nor resealed writes may downgrade a pinned form to 1
+ok 32 - neither direct nor resealed writes may downgrade a pinned form to 1
+  ---
+  duration_ms: 35.3627
+  ...
+# Subtest: only legacy ten-field tasks imply form 1; explicit forms must be positive safe integers
+ok 33 - only legacy ten-field tasks imply form 1; explicit forms must be positive safe integers
+  ---
+  duration_ms: 91.5453
+  ...
+# Subtest: 07 distinguish support, explicit uncertainty, choice, outage, unknown and first production
+ok 34 - 07 distinguish support, explicit uncertainty, choice, outage, unknown and first production
+  ---
+  duration_ms: 43.6164
+  ...
+# Subtest: 08 scoped four-opportunity evidence, independence and disclosure
+ok 35 - 08 scoped four-opportunity evidence, independence and disclosure
+  ---
+  duration_ms: 26.9933
+  ...
+# Subtest: 08 an unassisted diagnostic excludes only its exposed family for that learning day
+ok 36 - 08 an unassisted diagnostic excludes only its exposed family for that learning day
+  ---
+  duration_ms: 9.4046
+  ...
+# Subtest: 08/12 a diagnostic sibling schedules a fresh review only when no due exists
+ok 37 - 08/12 a diagnostic sibling schedules a fresh review only when no due exists
+  ---
+  duration_ms: 24.7786
+  ...
+# Subtest: 09 section 6 calendar, recovery, early answer, absences and skew
+ok 38 - 09 section 6 calendar, recovery, early answer, absences and skew
+  ---
+  duration_ms: 57.1509
+  ...
+# Subtest: 09 a success 23 hours after a stable lapse leaves the three-day recovery pending
+ok 39 - 09 a success 23 hours after a stable lapse leaves the three-day recovery pending
+  ---
+  duration_ms: 10.2989
+  ...
+# Subtest: 11 matched errors, fading support and fatigue are local and reset after recovery
+ok 40 - 11 matched errors, fading support and fatigue are local and reset after recovery
+  ---
+  duration_ms: 45.4859
+  ...
+# Subtest: 11 any shared help type on consecutive practice days triggers support, not an error
+ok 41 - 11 any shared help type on consecutive practice days triggers support, not an error
+  ---
+  duration_ms: 11.0143
+  ...
+# Subtest: 09 a same-day correction never resets interval; timed-out new day cannot establish overdue retention
+ok 42 - 09 a same-day correction never resets interval; timed-out new day cannot establish overdue retention
+  ---
+  duration_ms: 4.5085
+  ...
+# Subtest: validate permits only gate for gate
+ok 43 - validate permits only gate for gate
+  ---
+  duration_ms: 12.1696
+  ...
+# Subtest: validate permits only week/month for probe
+ok 44 - validate permits only week/month for probe
+  ---
+  duration_ms: 2.1862
+  ...
+# Subtest: validate permits only remedy for remedy
+ok 45 - validate permits only remedy for remedy
+  ---
+  duration_ms: 3.6228
+  ...
+# Subtest: validate permits only measure for review
+ok 46 - validate permits only measure for review
+  ---
+  duration_ms: 1.9636
+  ...
+# Subtest: validate permits only lesson for new
+ok 47 - validate permits only lesson for new
+  ---
+  duration_ms: 1.8344
+  ...
+# Subtest: validate permits only lesson for practice
+ok 48 - validate permits only lesson for practice
+  ---
+  duration_ms: 1.6839
+  ...
+# Subtest: validate rejects mixing gate and non-gate tasks in either order
+ok 49 - validate rejects mixing gate and non-gate tasks in either order
+  ---
+  duration_ms: 2.6302
+  ...
+# Subtest: replay permits only gate for gate
+ok 50 - replay permits only gate for gate
+  ---
+  duration_ms: 6.2756
+  ...
+# Subtest: replay permits only week/month for probe
+ok 51 - replay permits only week/month for probe
+  ---
+  duration_ms: 3.8941
+  ...
+# Subtest: replay permits only remedy for remedy
+ok 52 - replay permits only remedy for remedy
+  ---
+  duration_ms: 6.6586
+  ...
+# Subtest: replay permits only measure for review
+ok 53 - replay permits only measure for review
+  ---
+  duration_ms: 3.0885
+  ...
+# Subtest: replay permits only lesson for new
+ok 54 - replay permits only lesson for new
+  ---
+  duration_ms: 4.5921
+  ...
+# Subtest: replay permits only lesson for practice
+ok 55 - replay permits only lesson for practice
+  ---
+  duration_ms: 1.9787
+  ...
+# Subtest: replay rejects mixing gate and non-gate tasks in either order
+ok 56 - replay rejects mixing gate and non-gate tasks in either order
+  ---
+  duration_ms: 2.906
+  ...
+# Subtest: return after absence: eight due goals reserve oldest, probe and remedy, not eight catch-ups
+ok 57 - return after absence: eight due goals reserve oldest, probe and remedy, not eight catch-ups
+  ---
+  duration_ms: 5.8816
+  ...
+# Subtest: a blocking prerequisite already oldest counts once; duplicate goals cannot use spare places
+ok 58 - a blocking prerequisite already oldest counts once; duplicate goals cannot use spare places
+  ---
+  duration_ms: 3.8119
+  ...
+# Subtest: ties use least evidence diversity, then numeric skill; the caller’s order is pinned, not shuffled
+ok 59 - ties use least evidence diversity, then numeric skill; the caller’s order is pinned, not shuffled
+  ---
+  duration_ms: 2.6976
+  ...
+# Subtest: only actionable needs compete: no early reviews, blocked branches or missing activities
+ok 60 - only actionable needs compete: no early reviews, blocked branches or missing activities
+  ---
+  duration_ms: 2.0032
+  ...
+# Subtest: unsafe writes permit only ready, ungraded practice and do not spend a deferral
+ok 61 - unsafe writes permit only ready, ungraded practice and do not spend a deferral
+  ---
+  duration_ms: 2.0973
+  ...
+# Subtest: the oldest actionable due track wins over preference and does not share today’s budget
+ok 62 - the oldest actionable due track wins over preference and does not share today’s budget
+  ---
+  duration_ms: 0.7985
+  ...
+# Subtest: equal deadlines rotate tracks before considering skill IDs, diversity or preference
+ok 63 - equal deadlines rotate tracks before considering skill IDs, diversity or preference
+  ---
+  duration_ms: 4.8985
+  ...
+# Subtest: two missed sessions, not two items, promote a track; choice may still override
+ok 64 - two missed sessions, not two items, promote a track; choice may still override
+  ---
+  duration_ms: 0.5781
+  ...
+# Subtest: without due needs honor an available preference, otherwise rotate; no phantom deferrals
+ok 65 - without due needs honor an available preference, otherwise rotate; no phantom deferrals
+  ---
+  duration_ms: 1.916
+  ...
+# Subtest: a full but not overflowing review block permits one new goal then one distinct practice
+ok 66 - a full but not overflowing review block permits one new goal then one distinct practice
+  ---
+  duration_ms: 0.8512
+  ...
+# Subtest: block new content on review backlog or a due remedy, not on duplicate records
+ok 67 - block new content on review backlog or a due remedy, not on duplicate records
+  ---
+  duration_ms: 1.2566
+  ...
+# Subtest: a ready gate replaces the entire course review block as one atomic task, never an extra test
+ok 68 - a ready gate replaces the entire course review block as one atomic task, never an extra test
+  ---
+  duration_ms: 2.5799
+  ...
+# Subtest: short day: one useful review and optional practice, no new goal or new test
+ok 69 - short day: one useful review and optional practice, no new goal or new test
+  ---
+  duration_ms: 3.7902
+  ...
+# Subtest: shortening or choosing another track cannot replace a started gate or its order
+ok 70 - shortening or choosing another track cannot replace a started gate or its order
+  ---
+  duration_ms: 1.4613
+  ...
+# Subtest: unsafe or unavailable resume stays pending, not silently swapped for a fresh assessment
+ok 71 - unsafe or unavailable resume stays pending, not silently swapped for a fresh assessment
+  ---
+  duration_ms: 1.6554
+  ...
+# Subtest: a resumed review spends one place and keeps its version ahead of a fresh gate or duplicate
+ok 72 - a resumed review spends one place and keeps its version ahead of a fresh gate or duplicate
+  ---
+  duration_ms: 1.5634
+  ...
+# Subtest: resuming does not double-book new or practice slots or bypass a remedy
+ok 73 - resuming does not double-book new or practice slots or bypass a remedy
+  ---
+  duration_ms: 1.8267
+  ...
+# Subtest: equal goals cannot change from probe to review when the input enumeration changes
+ok 74 - equal goals cannot change from probe to review when the input enumeration changes
+  ---
+  duration_ms: 1.2274
+  ...
+# Subtest: same-target alternatives preserve a deterministic activity and order even if enumerated backwards
+ok 75 - same-target alternatives preserve a deterministic activity and order even if enumerated backwards
+  ---
+  duration_ms: 2.7994
+  ...
+# Subtest: invalid time, flags, track or counters cannot create a graded task or leak an arbitrary code
+ok 76 - invalid time, flags, track or counters cannot create a graded task or leak an arbitrary code
+  ---
+  duration_ms: 2.3264
+  ...
+# Subtest: reject malformed candidates and raw text even in deferred activities or resume
+ok 77 - reject malformed candidates and raw text even in deferred activities or resume
+  ---
+  duration_ms: 2.039
+  ...
+# Subtest: preserve synthetic activity identifiers and protocol codes for the caller’s pinned plan
+ok 78 - preserve synthetic activity identifiers and protocol codes for the caller’s pinned plan
+  ---
+  duration_ms: 1.7932
+  ...
+# Subtest: a pinned selection is valid as next resume without stripping the reserved pool or order
+ok 79 - a pinned selection is valid as next resume without stripping the reserved pool or order
+  ---
+  duration_ms: 2.7393
+  ...
+# Subtest: an empty explicit choice is not a session; a served resume clears its own due counter
+ok 80 - an empty explicit choice is not a session; a served resume clears its own due counter
+  ---
+  duration_ms: 0.4055
+  ...
+# Subtest: below the short budget only practice can start; a pinned step still survives
+ok 81 - below the short budget only practice can start; a pinned step still survives
+  ---
+  duration_ms: 0.6242
+  ...
+# Subtest: structured-clone corruption cannot alias JSON null or stall validation
+ok 82 - structured-clone corruption cannot alias JSON null or stall validation
+  ---
+  duration_ms: 32.7015
+  ...
+# Subtest: replay matches incremental and checkpoint + suffix under changed clock
+ok 83 - replay matches incremental and checkpoint + suffix under changed clock
+  ---
+  duration_ms: 14.9868
+  ...
+# Subtest: reject holes, truncation, reorder, collision, valid-looking score edit and altered snapshot
+ok 84 - reject holes, truncation, reorder, collision, valid-looking score edit and altered snapshot
+  ---
+  duration_ms: 11.4467
+  ...
+# Subtest: reject semantic forks even with freshly computed integrity fields
+ok 85 - reject semantic forks even with freshly computed integrity fields
+  ---
+  duration_ms: 11.1472
+  ...
+# Subtest: start chooses the lowest numbered root, not a dependent or a scored shortcut
+ok 86 - start chooses the lowest numbered root, not a dependent or a scored shortcut
+  ---
+  duration_ms: 9.6782
+  ...
+# Subtest: rejects empty, ambiguous or malformed graphs before offering a root
+ok 87 - rejects empty, ambiguous or malformed graphs before offering a root
+  ---
+  duration_ms: 2.7666
+  ...
+# Subtest: rejects self-loops and cycles even outside the starting component
+ok 88 - rejects self-loops and cycles even outside the starting component
+  ---
+  duration_ms: 0.9044
+  ...
+# Subtest: requires an explicit mode and a valid P2 scope
+ok 89 - requires an explicit mode and a valid P2 scope
+  ---
+  duration_ms: 1.1029
+  ...
+# Subtest: accepts at most one bounded score row per exact target in this call only
+ok 90 - accepts at most one bounded score row per exact target in this call only
+  ---
+  duration_ms: 4.3635
+  ...
+# Subtest: three tasks per skill give separate English, Chinese and second profile recommendations
+ok 91 - three tasks per skill give separate English, Chinese and second profile recommendations
+  ---
+  duration_ms: 1.599
+  ...
+# Subtest: a shared prerequisite comes first; all strong scores suggest deepest practice, never a stamp
+ok 92 - a shared prerequisite comes first; all strong scores suggest deepest practice, never a stamp
+  ---
+  duration_ms: 1.4399
+  ...
+# Subtest: null, short and missing samples are provisional, not failures or permission to skip
+ok 93 - null, short and missing samples are provisional, not failures or permission to skip
+  ---
+  duration_ms: 1.5102
+  ...
+# Subtest: fraction comparison and material classification need no language axes, audio or story
+ok 94 - fraction comparison and material classification need no language axes, audio or story
+  ---
+  duration_ms: 0.746
+  ...
+# Subtest: 12 immutable schedule, rebuild, CAS, shorten unstarted tail only and no synthetic attempts
+ok 95 - 12 immutable schedule, rebuild, CAS, shorten unstarted tail only and no synthetic attempts
+  ---
+  duration_ms: 29.1675
+  ...
+# Subtest: 12 re-opening a gate preserves session and prohibits shortening/replacement
+ok 96 - 12 re-opening a gate preserves session and prohibits shortening/replacement
+  ---
+  duration_ms: 4.2965
+  ...
+# Subtest: 12 ordinary stock with a dated withdrawal stays selectable until the cutoff
+ok 97 - 12 ordinary stock with a dated withdrawal stays selectable until the cutoff
+  ---
+  duration_ms: 15.4885
+  ...
+# Subtest: 12 a timestamp alone withdraws ordinary stock at the cutoff
+ok 98 - 12 a timestamp alone withdraws ordinary stock at the cutoff
+  ---
+  duration_ms: 2.1959
+  ...
+# Subtest: 12 undated withdrawn stock is never selectable
+ok 99 - 12 undated withdrawn stock is never selectable
+  ---
+  duration_ms: 1.0842
+  ...
+# Subtest: 12 practice cannot introduce a second unseen target as a lesson
+ok 100 - 12 practice cannot introduce a second unseen target as a lesson
+  ---
+  duration_ms: 5.4836
+  ...
+# Subtest: 12 short days cannot introduce unseen targets through practice
+ok 101 - 12 short days cannot introduce unseen targets through practice
+  ---
+  duration_ms: 3.064
+  ...
+# Subtest: 12 short practice is limited to the target previously seen in a measure
+ok 102 - 12 short practice is limited to the target previously seen in a measure
+  ---
+  duration_ms: 11.6632
+  ...
+# Subtest: 12 short practice is limited to the target previously seen in a diagnostic
+ok 103 - 12 short practice is limited to the target previously seen in a diagnostic
+  ---
+  duration_ms: 7.1055
+  ...
+1..103
+# tests 103
+# suites 0
+# pass 103
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1858.478
+
+node tests/volume.mjs (50.71s)
+{"attempts":10000,"events":22000,"hints":true,"legacyBodyBytes":19508428,"limit":16777216,"exportMs":6005,"fileBytes":7615169,"decodeMs":6251,"allRowsAndCheckpoints":true,"processPeakRSSKiB":227780}
+{"attempts":10000,"events":20000,"hints":false,"legacyBodyBytes":17742704,"limit":16777216,"exportMs":5330,"fileBytes":7085001,"decodeMs":5728,"allRowsAndCheckpoints":true,"processPeakRSSKiB":337928}
+
+python.exe -B tests/measure.py strict 20 (53.87s)
+strict Chrome/159.0.8154.110
+[{"stage": "strict", "size": 100, "end": 140, "elapsed": 271.7, "cold": 6.2, "startHeap": 3056120, "sampledHeap": 9655812, "answers": {"n": 20, "median": 6.05, "p95": 9.7, "max": 11.7}, "reservations": {"n": 20, "median": 6, "p95": 10.4, "max": 10.9}, "samples": [5.9, 5.6, 6.1, 5.7, 6.1, 7.6, 5.8, 6.5, 8.5, 8, 9.7, 6, 11.7, 6.5, 5.1, 4.9, 6, 5.7, 5.6, 6.7]}]
+strict Chrome/159.0.8154.110
+[{"stage": "strict", "size": 1000, "end": 1040, "elapsed": 172.4, "cold": 119, "startHeap": 16781513, "sampledHeap": 25879014, "answers": {"n": 20, "median": 4.25, "p95": 6.1, "max": 6.1}, "reservations": {"n": 20, "median": 4.15, "p95": 4.9, "max": 5.3}, "samples": [5.6, 5.2, 6.1, 4.7, 4.2, 6.1, 5, 6, 3.8, 4.3, 4.7, 4.3, 3.9, 3, 3.2, 3.7, 3.9, 3.3, 3.3, 3.1]}]
+strict Chrome/159.0.8154.110
+[{"stage": "strict", "size": 5000, "end": 5040, "elapsed": 230.4, "cold": 580.5, "startHeap": 83052049, "sampledHeap": 43399935, "answers": {"n": 20, "median": 4.7, "p95": 13.1, "max": 13.8}, "reservations": {"n": 20, "median": 5.05, "p95": 9.1, "max": 11}, "samples": [3.5, 3.1, 3.6, 3.3, 4.6, 3.8, 3, 9.7, 4, 4.7, 4.7, 4.9, 5.8, 11.3, 4.3, 13.1, 5.1, 13.8, 4.9, 4.9]}]
+strict Chrome/159.0.8154.110
+[{"stage": "strict", "size": 10000, "end": 10040, "elapsed": 637.4, "cold": 1652.3, "startHeap": 31126764, "sampledHeap": 43251801, "answers": {"n": 20, "median": 17.4, "p95": 26.4, "max": 30.2}, "reservations": {"n": 20, "median": 11.05, "p95": 29.9, "max": 37}, "samples": [21.9, 25.3, 23.1, 18.4, 6.6, 8.9, 10.4, 10.5, 7, 30.2, 26, 14.7, 26.4, 24.1, 16.6, 18.2, 6.2, 7, 23.3, 8.5]}]
+strict Chrome/159.0.8154.110
+[{"stage": "strict", "size": 30000, "end": 30040, "elapsed": 910.2, "cold": 4335.8, "startHeap": 35178946, "sampledHeap": 54718941, "answers": {"n": 20, "median": 8, "p95": 66.1, "max": 68.5}, "reservations": {"n": 20, "median": 11.2, "p95": 51.1, "max": 53.1}, "samples": [7.7, 6.3, 44, 8.3, 7.2, 41.3, 8.6, 6.4, 7.6, 4.4, 4.5, 6.4, 42.9, 5.8, 8.5, 64.4, 68.5, 66.1, 6.8, 9.1]}]
+
+python.exe -B tests/browser.py (18.71s)
+present Chrome/159.0.8154.110
+["present: persisted scope discovery", "saved, replayed and checkpoint states equal", "no extra events during rebuild", "damaged projection detected", "bad summary not returned", "summary repaired from verified history", "repair non-JSON projection: object", "repair non-JSON projection: bigint", "corrupt log blocked at last verified sequence", "corrupt journal refuses further writes", "no repair from damaged history", "missing tail detected by independent head", "altered reward reference detected", "damaged legacy log refuses ownership transfer", "damaged legacy log keeps owner generation", "invalid profile ownership input", "invalid profile takeover input", "invalid turn leaves original intact: skill", "invalid turn leaves original intact: skillVersion", "invalid turn leaves original intact: course", "invalid turn leaves original intact: unit", "invalid turn leaves original intact: planVersion", "invalid turn leaves original intact: bundle", "invalid turn leaves original intact: policy", "invalid turn leaves original intact: subject", "invalid turn leaves original intact: track", "invalid turn leaves original intact: family", "invalid turn leaves original intact: revision", "invalid turn leaves original intact: situation", "new slot permits new goal", "same family form and item variants survive replay and restore", "abort reservation after event write", "no partial position after abort", "reservation saved, first sequence reused", "present: legacy storage untouched"]
+unassisted Chrome/159.0.8154.110
+["unassisted: persisted scope discovery", "restart before hint: exact independent opportunity", "abort hint after position write", "failed hint not disclosed", "hint persisted", "unassisted: legacy storage untouched"]
+submit Chrome/159.0.8154.110
+["submit: persisted scope discovery", "launch 3: identical hint, question order and source", "reject bypassed hint", "reject false independence", "reject switched question", "cannot displace open attempt", "abort answer at events", "unchanged cursor and log after events", "abort answer at positions", "unchanged cursor and log after positions", "abort answer at meta", "unchanged cursor and log after meta", "no early success when completion notification is lost", "submit: legacy storage untouched"]
+resume Chrome/159.0.8154.110
+["resume: persisted scope discovery", "launch 4: complete answer after lost acknowledgement", "hint and measured zero intact", "lost receipt reread before takeover", "append-only history in local order despite clock rollback", "closed attempt protected", "other scopes initially empty", "per-profile sequence across tracks", "unmeasured is not zero", "two profiles and tracks isolated", "synchronous write failure rejected", "no partial write after synchronous failure", "unique constraint rejects event collision", "failed add rolls back position", "plain independent answer saved on retry", "retry=true, same opportunity=OPPORTUNITY_TAKEN", "conflicting replay refused", "no skipped turn", "no cross-track retry", "intentional next turn linked", "double click returns one result and one reward", "second same-origin window", "second window defaults to read only", "generation transferred", "stale transfer rejected", "old owner may only reread existing receipt", "woken stale owner fenced", "only one simultaneous claimant", "commit-first: 100 verified; committed before transfer=100; fenced=0", "transfer-first: 100 verified; committed before transfer=0; fenced=100", "simultaneous: 100 verified; committed before transfer=50; fenced=50", "synthetic visual path available", "lab does not claim failed save", "lab waits for explicit takeover", "lab displays only a reserved question", "lab awaits commit", "lab acknowledges committed result", "lab reopens without submitting twice", "closed storage does not fall back", "newer database rejected, no reset", "resume: legacy storage untouched"]
+export Chrome/159.0.8154.110
+["export API", "consistent export before concurrent sixth event", "export leaves source writable", "no writer credentials exported"]
+restore Chrome/159.0.8154.110
+["abort on last request preserves AbortError", "compact import aborted in second page", "no cursor after page abort", "atomic retry after page abort matches full file", "compact repeat matches original digest", "bounded events: pending=256, read=256", "legacy file above compact threshold verifies in lab", "abort during final snapshot verification", "late rollback leaves no partial events or cursor", "interrupted restore: events", "rollback empty: events", "interrupted restore: positions", "rollback empty: positions", "interrupted restore: meta", "rollback empty: meta", "restored into independent database", "identical restore has no second effect", "byte identical re-export", "bad input leaves good copy intact 0", "bad input leaves good copy intact 1", "bad input leaves good copy intact 2"]
+confirm Chrome/159.0.8154.110
+["reopened restored file: all IDs, projections, positions, rewards and seals", "new source continues old attempt without losing hint", "a newer self-export is not a duplicate import", "no overwrite of newer target", "second generation multiorigin roundtrip", "manual export prepared locally", "manual restore in distinct verified space", "manual bad file refused without overwrite"]
+PASS 129 unique checks; 7 separate browser launches
+
+python.exe -B tests/learning_browser.py (8.79s)
+unit-decision Chrome/159.0.8154.110
+["stale plan refused"]
+unit-decision Chrome/159.0.8154.110
+["hint persisted", "duplicate support has no mastery", "journal decision day 2", "stable scheduling day 2", "journal decision day 3", "stable scheduling day 3", "three stable goals", "journal decision day 5", "stable scheduling day 5"]
+unit-decision Chrome/159.0.8154.110
+["gate resumed", "one complete gate", "journal decision day 6", "stable scheduling day 6", "stamp retained", "no lossy downgrade"]
+archive bytes: 25158
+unit-decision Chrome/159.0.8154.110
+["v3 restore exact", "profile isolated", "restored due date", "restored priority from evidence"]
+unit-decision Chrome/159.0.8154.110
+["pause between gate questions"]
+unit-decision Chrome/159.0.8154.110
+["overnight pinned gate", "preserved form slot 2", "preserved form slot 3", "overnight stamp", "overnight stamp restored"]
+PASS learning browser 26 checks; six launches, two profiles
+
+python.exe -B tests/browser.py --scale (81.48s)
+bulk-export Chrome/159.0.8154.110
+["bulk-export.export: ms=7010 heapStartBytes=13647293 sampledHighBytes=92427843", "synthetic file bytes=7615169; storage estimate bytes=12694522"]
+bulk-restore Chrome/159.0.8154.110
+["bulk-restore.restore: ms=18478 heapStartBytes=16518702 sampledHighBytes=112831567"]
+bulk-confirm Chrome/159.0.8154.110
+["bulk-confirm.open: ms=635 heapStartBytes=16327655 sampledHighBytes=16358727", "bulk-confirm.reexport: ms=6826 heapStartBytes=16359203 sampledHighBytes=95942897", "bulk-confirm.audit0: ms=1933 heapStartBytes=71635719 sampledHighBytes=97786892", "bulk-confirm.audit11000: ms=1835 heapStartBytes=43620109 sampledHighBytes=83221104", "10000 attempts: 22000 rows, 4 cursors, summaries and bytes identical after restart", "bulk-confirm.appendAt11000: ms=1843 heapStartBytes=86851630 sampledHighBytes=106862925", "bulk-confirm.appendAt11001: ms=1798 heapStartBytes=49939185 sampledHighBytes=89307123"]
+PASS 10 unique checks; 3 separate browser launches
+
+python.exe -B tests/browser.py --strict (35.44s)
+unit-strict Chrome/159.0.8154.110
+["incremental storage available", "retry quarantine after abort fences cached writer", "diagnostic abort cannot roll back fence", "malformed ownership leaves both handles healthy", "malformed takeOver leaves both handles healthy", "bad input not corruption", "one receipt and reward", "identity conflict", "slot protected", "skill switch denied", "stale tab fenced", "retry linked after transfer", "stale receipt read only", "rollback pages", "rollback states", "rollback meta", "no extra reward", "never overwrite an unexpected page", "periodic detects old", "cross handle freeze old", "no auto repair old", "periodic detects boundary", "cross handle freeze boundary", "no auto repair boundary", "save detects fresh", "cross handle freeze fresh", "no auto repair fresh", "save detects state", "cross handle freeze state", "no auto repair state", "full on open", "cross handle freeze open", "no auto repair open", "full before export", "cross handle freeze export", "no auto repair export", "periodic detects tail", "cross handle freeze tail", "no auto repair tail", "old page detected with concurrent learning at 30k", "concurrent pairs=51 maxPairMs=69", "quarantined after detection", "detectionMs=1005,974,1001,8094 maximum=8094", "one real window wins", "real window fenced", "one cross-window reward", "real windows both quarantined"]
+PASS 47 unique checks; 1 separate browser launches
+
+python.exe -B tests/browser.py --parts (134.95s)
+unit-parts Chrome/159.0.8154.110
+["archive API available", "archive UI available", "manual legacy import", "manual linked download", "manual independent restore", "manual bad file keeps active source", "abort after activation request", "activation rollback keeps staging inaccessible", "activation rollback leaves source intact", "reject excess depth before JSON.parse", "legacy single file refuses overflow", "old database bridge", "legacy 30001 bridge matches", "old format remains bounded", "bounded parts", "unified index", "refuse missing", "refuse damaged", "refuse duplicate", "refuse order", "refuse oversize", "refuse truncated index", "container missing byte", "container extra byte", "abort mid-restore", "no partially visible journal", "do not overwrite original", "re-export matches all part digests after restart", "identical verified summary", "30001st event retained", "resume restored attempt", "source unchanged", "30001 events, parts=27 totalBytes=26657988 exportMs=5697 restoreMs=12741", "v1 import byte-identical", "v2 import byte-identical"]
+PASS 35 unique checks; 1 separate browser launches
+
+python.exe -B tests/browser.py (23.95s)
+present Edg/159.0.4402.72
+["present: persisted scope discovery", "saved, replayed and checkpoint states equal", "no extra events during rebuild", "damaged projection detected", "bad summary not returned", "summary repaired from verified history", "repair non-JSON projection: object", "repair non-JSON projection: bigint", "corrupt log blocked at last verified sequence", "corrupt journal refuses further writes", "no repair from damaged history", "missing tail detected by independent head", "altered reward reference detected", "damaged legacy log refuses ownership transfer", "damaged legacy log keeps owner generation", "invalid profile ownership input", "invalid profile takeover input", "invalid turn leaves original intact: skill", "invalid turn leaves original intact: skillVersion", "invalid turn leaves original intact: course", "invalid turn leaves original intact: unit", "invalid turn leaves original intact: planVersion", "invalid turn leaves original intact: bundle", "invalid turn leaves original intact: policy", "invalid turn leaves original intact: subject", "invalid turn leaves original intact: track", "invalid turn leaves original intact: family", "invalid turn leaves original intact: revision", "invalid turn leaves original intact: situation", "new slot permits new goal", "same family form and item variants survive replay and restore", "abort reservation after event write", "no partial position after abort", "reservation saved, first sequence reused", "present: legacy storage untouched"]
+unassisted Edg/159.0.4402.72
+["unassisted: persisted scope discovery", "restart before hint: exact independent opportunity", "abort hint after position write", "failed hint not disclosed", "hint persisted", "unassisted: legacy storage untouched"]
+submit Edg/159.0.4402.72
+["submit: persisted scope discovery", "launch 3: identical hint, question order and source", "reject bypassed hint", "reject false independence", "reject switched question", "cannot displace open attempt", "abort answer at events", "unchanged cursor and log after events", "abort answer at positions", "unchanged cursor and log after positions", "abort answer at meta", "unchanged cursor and log after meta", "no early success when completion notification is lost", "submit: legacy storage untouched"]
+resume Edg/159.0.4402.72
+["resume: persisted scope discovery", "launch 4: complete answer after lost acknowledgement", "hint and measured zero intact", "lost receipt reread before takeover", "append-only history in local order despite clock rollback", "closed attempt protected", "other scopes initially empty", "per-profile sequence across tracks", "unmeasured is not zero", "two profiles and tracks isolated", "synchronous write failure rejected", "no partial write after synchronous failure", "unique constraint rejects event collision", "failed add rolls back position", "plain independent answer saved on retry", "retry=true, same opportunity=OPPORTUNITY_TAKEN", "conflicting replay refused", "no skipped turn", "no cross-track retry", "intentional next turn linked", "double click returns one result and one reward", "second same-origin window", "second window defaults to read only", "generation transferred", "stale transfer rejected", "old owner may only reread existing receipt", "woken stale owner fenced", "only one simultaneous claimant", "commit-first: 100 verified; committed before transfer=100; fenced=0", "transfer-first: 100 verified; committed before transfer=0; fenced=100", "simultaneous: 100 verified; committed before transfer=50; fenced=50", "synthetic visual path available", "lab does not claim failed save", "lab waits for explicit takeover", "lab displays only a reserved question", "lab awaits commit", "lab acknowledges committed result", "lab reopens without submitting twice", "closed storage does not fall back", "newer database rejected, no reset", "resume: legacy storage untouched"]
+export Edg/159.0.4402.72
+["export API", "consistent export before concurrent sixth event", "export leaves source writable", "no writer credentials exported"]
+restore Edg/159.0.4402.72
+["abort on last request preserves AbortError", "compact import aborted in second page", "no cursor after page abort", "atomic retry after page abort matches full file", "compact repeat matches original digest", "bounded events: pending=256, read=256", "legacy file above compact threshold verifies in lab", "abort during final snapshot verification", "late rollback leaves no partial events or cursor", "interrupted restore: events", "rollback empty: events", "interrupted restore: positions", "rollback empty: positions", "interrupted restore: meta", "rollback empty: meta", "restored into independent database", "identical restore has no second effect", "byte identical re-export", "bad input leaves good copy intact 0", "bad input leaves good copy intact 1", "bad input leaves good copy intact 2"]
+confirm Edg/159.0.4402.72
+["reopened restored file: all IDs, projections, positions, rewards and seals", "new source continues old attempt without losing hint", "a newer self-export is not a duplicate import", "no overwrite of newer target", "second generation multiorigin roundtrip", "manual export prepared locally", "manual restore in distinct verified space", "manual bad file refused without overwrite"]
+PASS 129 unique checks; 7 separate browser launches
+
+python.exe -B tests/learning_browser.py (10.51s)
+unit-decision Edg/159.0.4402.72
+["stale plan refused"]
+unit-decision Edg/159.0.4402.72
+["hint persisted", "duplicate support has no mastery", "journal decision day 2", "stable scheduling day 2", "journal decision day 3", "stable scheduling day 3", "three stable goals", "journal decision day 5", "stable scheduling day 5"]
+unit-decision Edg/159.0.4402.72
+["gate resumed", "one complete gate", "journal decision day 6", "stable scheduling day 6", "stamp retained", "no lossy downgrade"]
+archive bytes: 25158
+unit-decision Edg/159.0.4402.72
+["v3 restore exact", "profile isolated", "restored due date", "restored priority from evidence"]
+unit-decision Edg/159.0.4402.72
+["pause between gate questions"]
+unit-decision Edg/159.0.4402.72
+["overnight pinned gate", "preserved form slot 2", "preserved form slot 3", "overnight stamp", "overnight stamp restored"]
+PASS learning browser 26 checks; six launches, two profiles
+
+python.exe -B tests/browser.py --scale (92.06s)
+bulk-export Edg/159.0.4402.72
+["bulk-export.export: ms=8150 heapStartBytes=13554605 sampledHighBytes=98229374", "synthetic file bytes=7615169; storage estimate bytes=25808229"]
+bulk-restore Edg/159.0.4402.72
+["bulk-restore.restore: ms=20915 heapStartBytes=16518590 sampledHighBytes=113176039"]
+bulk-confirm Edg/159.0.4402.72
+["bulk-confirm.open: ms=440 heapStartBytes=16327767 sampledHighBytes=16358711", "bulk-confirm.reexport: ms=7545 heapStartBytes=16359187 sampledHighBytes=96409480", "bulk-confirm.audit0: ms=2050 heapStartBytes=59744302 sampledHighBytes=97305199", "bulk-confirm.audit11000: ms=2239 heapStartBytes=41648069 sampledHighBytes=89676745", "10000 attempts: 22000 rows, 4 cursors, summaries and bytes identical after restart", "bulk-confirm.appendAt11000: ms=1966 heapStartBytes=62214623 sampledHighBytes=97732931", "bulk-confirm.appendAt11001: ms=2053 heapStartBytes=43401320 sampledHighBytes=82912510"]
+PASS 10 unique checks; 3 separate browser launches
+
+python.exe -B tests/browser.py --strict (38.53s)
+unit-strict Edg/159.0.4402.72
+["incremental storage available", "retry quarantine after abort fences cached writer", "diagnostic abort cannot roll back fence", "malformed ownership leaves both handles healthy", "malformed takeOver leaves both handles healthy", "bad input not corruption", "one receipt and reward", "identity conflict", "slot protected", "skill switch denied", "stale tab fenced", "retry linked after transfer", "stale receipt read only", "rollback pages", "rollback states", "rollback meta", "no extra reward", "never overwrite an unexpected page", "periodic detects old", "cross handle freeze old", "no auto repair old", "periodic detects boundary", "cross handle freeze boundary", "no auto repair boundary", "save detects fresh", "cross handle freeze fresh", "no auto repair fresh", "save detects state", "cross handle freeze state", "no auto repair state", "full on open", "cross handle freeze open", "no auto repair open", "full before export", "cross handle freeze export", "no auto repair export", "periodic detects tail", "cross handle freeze tail", "no auto repair tail", "old page detected with concurrent learning at 30k", "concurrent pairs=51 maxPairMs=97", "quarantined after detection", "detectionMs=998,993,1011,7786 maximum=7786", "one real window wins", "real window fenced", "one cross-window reward", "real windows both quarantined"]
+PASS 47 unique checks; 1 separate browser launches
+
+python.exe -B tests/browser.py --parts (142.65s)
+unit-parts Edg/159.0.4402.72
+["archive API available", "archive UI available", "manual legacy import", "manual linked download", "manual independent restore", "manual bad file keeps active source", "abort after activation request", "activation rollback keeps staging inaccessible", "activation rollback leaves source intact", "reject excess depth before JSON.parse", "legacy single file refuses overflow", "old database bridge", "legacy 30001 bridge matches", "old format remains bounded", "bounded parts", "unified index", "refuse missing", "refuse damaged", "refuse duplicate", "refuse order", "refuse oversize", "refuse truncated index", "container missing byte", "container extra byte", "abort mid-restore", "no partially visible journal", "do not overwrite original", "re-export matches all part digests after restart", "identical verified summary", "30001st event retained", "resume restored attempt", "source unchanged", "30001 events, parts=27 totalBytes=26657988 exportMs=5658 restoreMs=13279", "v1 import byte-identical", "v2 import byte-identical"]
+PASS 35 unique checks; 1 separate browser launches
+
+6e870b94a4ab1845522c9a35e1bdfdc39862e19b1cef2c0438e0e0bb237dc02b  p2/backup.mjs
+
+f569a66c0f1920bc7031955d830d98e9442e423b75e99cf8fc85b74be44b303a  p2/checks.mjs
+
+ffc4c74d5fee558731bf7a386500de868644ca1ed19db6933925286e8ea8a65a  p2/day.mjs
+
+1ba511c2b476cca403f3b848028be04d326ff7e460d458ac19140dbc838cb7ea  p2/events.mjs
+
+88ecd9ff5aa8575a31e41c4a009833cdfd90e9ac236e926aa7aeef2dcfc3c196  p2/learning.mjs
+
+9dc59aef9d59a0313f64ba3af47e39be4e2466786727225bfad2d00cb47004dd  p2/parts.mjs
+
+434375bb257f5ae899287ce321a99df06919b1be6c5b5bb2db6bc7e9178e6ca7  p2/planner.mjs
+
+89ec1d5f92ad00ad7905e1ad3b6b3e20cda7187f98460a59cb6cfacdebf9689b  p2/replay.mjs
+
+50204914f63c9f53fb388ed808991e0e89b045cfc7b02448e275c2a52e47c105  p2/routes.mjs
+
+19ad8105bda92b76bcaead6faf09c8e9155bf9cb7f23a163e7813632fd7f4a72  p2/schedule.mjs
+
+ac19fc953a1e201b2e45c75a8e00159d52f0fc149338dc040c87d5ba99653419  p2/segments.mjs
+
+911694eff0f9ec010cc2d735c8d400c917bca4e7abe2a7ca977f3947d2f13009  p2/storage.mjs
+
+e7a2affecd8df84ffe283fbc176f0a7a3748843d937162b19d2b8fcf66bd8f9f  tests/audit.mjs
+
+52936a64c9bc7a580ec98f687d301f745a1a697a1ce6674c4209f55bbde56d90  tests/backup.test.mjs
+
+c9c5870d502971776e6c1eb538baac156769c1fbbdf7b2d2586d8864e8fb532a  tests/browser.mjs
+
+686a2da3dce5e13332be477b32ba364e649b721d2b683b43d1322962df5dda99  tests/checks.test.mjs
+
+baaa84abdac546ee843e8be5df88b55616df4026cf6f06f025b4f4f09bdad0f9  tests/compact.test.mjs
+
+8bf7e9a8433846bbcf75c77b57a9a9023810296250862788e2b0452933a3f640  tests/contract.test.mjs
+
+5084f11fa9319d7ebd4adb005f1a62594dd6a08f0ee7c727dad7db8dd3c0f9f7  tests/crash.mjs
+
+15f058bd1d0a11bde269471d42a786511dd4a3bb54596b2ab04aa7c4c9b01fde  tests/day.test.mjs
+
+b6b88b1b8a3a188ad18942d741df8699f5d210e22c1f4227fc8c0fe843d36bdb  tests/decision.mjs
+
+1a9fe929ce104da1865d297b087883564a93ff23971710a98cd2a92b0cf9dcb4  tests/gate-resume.test.mjs
+
+a971fe364490083aa57f96aed9e16aaa49028753bb5769d55eb1e7921736313e  tests/lab.mjs
+
+e2b0b6e22823e6a325e70509569ef25131bfefb33ba277c8551ca0e21028f192  tests/learning.test.mjs
+
+6ce323f163296eb8806fd8e78e17129de6c4a52b20a414cca7d0369dd4a040dc  tests/parts.mjs
+
+09ee18953b5503b0b257982a17e2ca45c7c6259802f6fdcb86dc3f51295c8e44  tests/peer.mjs
+
+9d3fa5937deea79245209d06bb3062d49dbc9049fde3af4a23cbc20f414501d7  tests/perf.mjs
+
+c67307ae6fa1cd16710e5e8c81a1c862edd37eb2474cdb1c8cb1bc0d99c66551  tests/plan-shape.test.mjs
+
+ecedf6846e44c9174783e6ffe759f75942240d9beb79a5bf6507c6745b26278e  tests/planner.test.mjs
+
+0b12a48ed5ab5eb1b47a8176024e971a1f34d9c443dd32fa62ec38748efcc7e3  tests/races.mjs
+
+de003492a3d95ceb10d7e8fb4a7b724438e7dc8b24e64b7c95c8d885b8e606c4  tests/replay.test.mjs
+
+5e917948fb9c751ff3c79847173d224dfa2b013b365467cf5a8ba17b857311cd  tests/restore.mjs
+
+b101af8b3d7e784ab9217eee5cb2001c6368f7db694072859560043461c3cda2  tests/routes.test.mjs
+
+eeb5de4677f60b25747d45dbdfd87cbed19e0c88f29c170b57cf11ca7e978d65  tests/scale.mjs
+
+5399712a3c720a4d20cf755defab449c2fed5a76c93674b4263517555ed31617  tests/schedule.test.mjs
+
+1d68f8e6d54c925c2dc65c3a02038fdd2b590cf82aa936bbafcedc6b8c7800be  tests/stock.test.mjs
+
+16a7315780f00e6f4b6f1a0512b9ddda5f9eff813f7869091be88f8cb421173a  tests/strict.mjs
+
+a4c61c5a683295969f54f89d26ad8eaeb92349cc93447b7ad5b0a17dd86048f0  tests/transfer.mjs
+
+1a75e17be27560e1ffb7385df1831ad9b6d4f36e51051f9730033b0991d79f59  tests/turns.mjs
+
+4e41cefeb3f120da769037ba69965d2fdebcf9be221257230e367021532cbd82  tests/volume.mjs
+
+56c6d3949de9d7d4ea09835872a409f52415c84a954869a052fdada8c254627a  tests/browser.py
+
+36bef6d63a6e21dcc0890c6344d771518a3d634040d5d3fdebe5a4875e08d8c7  tests/verify.py
+
+e4887f384dcaaeee89ab0ca34f2c8366efd1a277c7fc776d2ec2bc6861d02e58  tests/measure.py
+
+b20c27799466d1b2ecb977754e45a0c2caccb860b8721bd57cc93b92d2421fbb  tests/learning_browser.py
+
+4dddcdc8a8944266cdb6ab89752dcb2f8e5a0700f5a5b97cf6a36003c92e2cd2  tests/lab.html

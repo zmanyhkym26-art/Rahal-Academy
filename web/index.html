@@ -3,10 +3,38 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>رحّال | مغامرة اللغات</title>
 <meta name="theme-color" content="#f6faff"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><link rel="stylesheet" href="ui3.css">
-<link rel="stylesheet" href="sound.css"></head><body><aside style="background:#fff3cc;color:#362907;text-align:center;padding:8px;font:16px/1.6 system-ui"><span id="preview"></span> · <a id="demo-link" style="color:#1453a2;text-decoration:underline"></a></aside><header><nav id="nav"></nav></header>
+<link rel="stylesheet" href="sound.css"><link rel="stylesheet" href="companion.css"></head><body><aside style="background:#fff3cc;color:#362907;text-align:center;padding:8px;font:16px/1.6 system-ui"><span id="preview"></span> · <a id="demo-link" style="color:#1453a2;text-decoration:underline"></a></aside><header><nav id="nav"></nav></header>
 <aside id="storageWarning" role="alert" hidden style="padding:12px 5%;background:#fff1d6;color:#673900;text-align:center"></aside>
-<main id="app"></main><footer><span id="offline"></span> · نسخة التطوير</footer>
+<main id="app"></main>
+<aside id="companion" hidden aria-label="رحّال، رفيق التعلّم">
+ <div id="buddyBody">
+  <svg class="buddyPortrait" aria-hidden="true" focusable="false" viewBox="0 0 248 232">
+   <defs>
+    <!-- Cutouts from this site's original illustration, in the icon's coordinates. -->
+    <clipPath id="rahalHead"><path d="M44 96Q28 72 36 48Q48 35 82 42Q101 23 128 31Q150 8 164 9Q177 14 183 60L192 78L188 82L195 92L188 94L195 105Q184 133 145 142Q102 150 68 132L51 118L56 115L49 109Z"/></clipPath>
+    <clipPath id="rahalCoat"><path d="M83 113L171 112L187 158L201 198Q129 254 47 190L55 180Q34 179 40 149Q44 140 69 141Z"/></clipPath>
+    <clipPath id="rahalPaw"><path d="M191 142L194 118Q190 105 197 99Q195 90 205 93Q211 82 218 92Q230 86 229 100Q238 106 228 114Q222 131 208 152Z"/></clipPath>
+   </defs>
+   <circle cx="121" cy="125" r="99" fill="#ffedbe"/>
+   <path d="M31 126Q31 190 110 209T215 130" fill="none" stroke="#e9a344" stroke-width="5" stroke-dasharray="8 11"/>
+   <image href="icon.png" width="256" height="256" clip-path="url(#rahalCoat)"/>
+   <g class="buddyHead"><image href="icon.png" width="256" height="256" clip-path="url(#rahalHead)"/></g>
+   <g class="pawLeft"><g transform="translate(300 53) scale(-1 1)"><image href="icon.png" width="256" height="256" clip-path="url(#rahalPaw)"/></g></g>
+   <g class="pawRight"><g transform="translate(-54 53)"><image href="icon.png" width="256" height="256" clip-path="url(#rahalPaw)"/></g></g>
+   <path class="buddySpark" d="M113 186l-6 11m16-8v14m10-17 6 11" stroke="#fff3a0" stroke-width="6" stroke-linecap="round"/>
+   <path d="M215 25l4 13 13 4-13 4-4 13-4-13-13-4 13-4z" fill="#f5ad21"/>
+  </svg>
+  <div class="buddyCopy"><strong>رحّال</strong><span id="buddyText"></span></div>
+  <div class="buddyTools">
+   <button type="button" id="buddyNext" aria-controls="buddyText">نصيحة أخرى</button>
+   <button type="button" id="buddyMotion" aria-label="إيقاف حركة رحّال" aria-pressed="false" title="إيقاف حركة رحّال"><span aria-hidden="true">Ⅱ</span></button>
+  </div>
+ </div>
+ <button type="button" id="buddyFold" aria-expanded="true" aria-controls="buddyBody" aria-label="إخفاء رحّال" title="إخفاء رحّال">×</button>
+ <span class="buddySR" id="buddyAnnounce" role="status" aria-atomic="true"></span>
+</aside>
+<footer><span id="offline"></span> · نسخة التطوير</footer>
 <div id="toast" role="status"></div>
 <dialog id="studio" aria-labelledby="studioTitle"></dialog>
-<script src="course.js"></script><script src="journey.js"></script><script src="preview.js"></script><script src="play4.js"></script><script src="voice.js"></script><script src="path4.js"></script>
+<script src="course.js"></script><script src="journey.js"></script><script src="preview.js"></script><script src="play4.js"></script><script src="voice.js"></script><script src="recall.js"></script><script src="companion.js"></script><script src="path4.js"></script>
 </body></html>

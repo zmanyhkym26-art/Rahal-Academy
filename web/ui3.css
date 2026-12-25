@@ -63,4 +63,17 @@ summary{cursor:pointer;min-height:44px;padding-block:10px;color:#1558ac}.coach{b
 #copyNotice{margin-top:10px;line-height:1.6}
 .progressPanel .actions{margin:14px auto 6px}
 @media(max-width:480px){#progressText{font-size:16px;padding:10px}.reportEntry{flex-direction:column;gap:10px}.progressPanel .btn{padding-inline:12px}}
-
+/* Focus must survive a replaced question, a correction and keyboard navigation. */
+.roundNote{display:block;color:#425d7c;margin:14px auto 0;line-height:1.7}
+#app [tabindex="-1"],button,input,summary{scroll-margin-block:14px}
+:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #123e87;outline-offset:3px;box-shadow:0 0 0 3px white}
+.hero :focus-visible,.hero button:focus-visible{outline-color:#fff;box-shadow:0 0 0 3px #123e87}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
+.recallIntro{text-align:center;max-width:40ch;margin:20px auto;color:#375672}
+.recallSet h2,.recallBox h2{color:#124d96}
+.recallSet p,.recallExample p{margin:6px 0}
+.recallBox .exampleLine{font-size:clamp(22px,4vw,30px);line-height:1.45;color:var(--navy);overflow-wrap:anywhere}
+.recallExample{background:#eff6ff;border-radius:18px;padding:10px 14px;margin:14px auto 20px;max-width:32em}
+#recallCue,#quizCue{border-radius:10px;padding:4px}
+#recallCue>small{display:block;margin-bottom:14px;color:#425d7c}
+#app button[hidden]{display:none}

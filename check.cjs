@@ -6,11 +6,12 @@ const assert=require('node:assert/strict');
 const root=join(__dirname,'web');
 const read=file=>readFileSync(join(root,file),'utf8');
 const html=read('index.html');
-for(const file of (html+read('ui3.css')+read('sound.css')).matchAll(/(?:src="|href="|url\(["']?)([^"')]+)/g)){
-  assert.ok(existsSync(join(root,file[1])),file[1]);
+for(const file of (html+read('ui3.css')+read('sound.css')+read('companion.css')).matchAll(/(?:src="|href="|url\(["']?)([^"')]+)/g)){
+  if(file[1].startsWith('#'))assert.ok(html.includes(`id="${file[1].slice(1)}"`),file[1]);
+  else assert.ok(existsSync(join(root,file[1])),file[1]);
 }
 const scripts=[...html.matchAll(/<script src="([^"]+)"/g)].map(x=>x[1]);
-function load(demo){
+function sandbox(demo){
  const byId=new Map();
  const elem=id=>{if(!byId.has(id))byId.set(id,{dataset:{},addEventListener(){},showModal(){this.open=true},close(){this.open=false},textContent:'',innerHTML:''});return byId.get(id)};
  let writes=0,reads=0,stored=null;
@@ -22,6 +23,11 @@ function load(demo){
  });
  for(const name of scripts)vm.runInContext(read(name),ctx,{filename:name,timeout:2000});
  const run=expr=>vm.runInContext(expr,ctx,{timeout:2000});
+ return {run,elem,io:()=>({reads,writes,stored})};
+}
+module.exports={sandbox};
+function load(demo){
+ const {run,elem,io:stats}=sandbox(demo);
  assert.equal(run('stages.length'),5);
  assert.equal(run('stories.length'),10);
  assert.equal(run('units.length'),60);
@@ -30,11 +36,11 @@ function load(demo){
  assert.equal(run('passed(0)'),demo);
  function snapshot(){return run('JSON.stringify([user,L,d===user[L],page])')}
  function readReport(){
-  const before=snapshot(),io=reads+writes;
+  const before=snapshot(),io=stats();
   assert.equal(run('typeof progressText'),'function');
   const text=run('progressText()');
   assert.equal(snapshot(),before);
-  assert.equal(reads+writes,io);
+  assert.deepEqual(stats(),io);
   return text;
  }
  const original=readReport();
@@ -42,7 +48,7 @@ function load(demo){
  const [en,zh]=original.split('الصينية');
  assert.ok(en.includes('الإنجليزية'));
  for(const [section,n,l,p] of [[en,76,12,1],[zh,18,3,0]]){
-  assert.ok(section.includes(`الكلمات المتقنة: ${demo?n:0} من 365`));
+  assert.ok(section.includes(`نجوم التدريب: ${demo?n:0} من 365`));
   assert.ok(section.includes(`الدروس المكتملة: ${demo?l:0} من 60`));
   assert.ok(section.includes(`المراحل المجتازة: ${demo?p:0} من 5`));
   for(const name of run('stages.map(s=>s[0])'))assert.ok(section.includes(name));
@@ -86,15 +92,18 @@ function load(demo){
  assert.match(next(),/راجع/);
  assert.match(readReport(),/المراحل المجتازة: 5 من 5/);
  assert.match(elem('#app').innerHTML,/تقرير تقدّمي/);
- const before=snapshot(),io=reads+writes;
+ const before=snapshot(),io=stats();
  run('openProgress()');
  assert.equal(elem('#progressText').value,readReport());
  assert.match(elem('#studio').innerHTML,/نسخ التقرير/);
  run('closeStudio()');
- assert.equal(snapshot(),before);assert.equal(reads+writes,io);
+ assert.equal(snapshot(),before);assert.deepEqual(stats(),io);
+ const {reads,writes,stored}=stats();
  if(demo)assert.equal(reads+writes,0);
  else {assert.ok(reads && writes);assert.equal(JSON.parse(stored).lang,2);assert.equal(run('persistent'),true)}
 }
+if(require.main===module){
 load(false);load(true);
 console.log("PASS - assets, curriculum, progress thresholds, languages, demo storage isolation");
 console.log("PASS - bilingual report, empty/demo/full records, zero vs missing, next steps, read-only dialog");
+}

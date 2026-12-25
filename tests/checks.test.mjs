@@ -23,6 +23,9 @@ test('13 week and month distinguish elapsed from no exposure, merge due and do n
  log.push(...trial(12,1),...trial(26,1));const month=pick(log,31,[item(1,31,'month')]);
  assert.equal(month.age,30*DAY);assert.equal(month.gap,5*DAY);assert.equal(month.transfer,true);
  const u=[2,3,5,8].flatMap(d=>trial(d,3));
+ const familiar=api.probe(u,targets[2],at(9),[{...item(3,9,'week'),situation:2}]);
+ assert.equal(familiar.item.item,309);assert.equal(familiar.transfer,false);
+ assert.equal(api.probe(u,targets[2],at(9),[{...item(3,9,'week'),situation:2}],true).reason,'stock');
  const du=[...trial(2,3),...trial(3,3),...trial(6,3,0),...trial(7,3,0),...trial(8,3)];
  const combined=api.probe(du,targets[2],at(9),[item(3,9,'week')]);
  assert.equal(combined.merged,true);assert.equal(card([...du,...trial(9,3,1,'week')],targets[2],at(9)).due,at(12));
@@ -66,7 +69,7 @@ test('14 a withdrawal excludes new and pending gate questions at the cutoff',()=
  assert.equal(started.reason,'daily-limit');
  assert.deepEqual(started.items.map(b=>b.item),[305]);
 });
-test('14 no average, hinted or unreserved credit, no second daily gate, open item resumes',()=>{
+test('14 mismatched reserved U is refused; novelty is a redundant guard after offer filtering',()=>{
  const passed=[...steady,...gate(5,1),...gate(5,2)];const [p]=gate(5,3),h=help(p,'hint',p.time);
  assert.equal(result([...passed,p]).resume.eventId,p.eventId);
  assert.equal(result([...passed,p,h]).resume.eventId,h.eventId);

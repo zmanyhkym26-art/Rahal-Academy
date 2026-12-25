@@ -1,7 +1,7 @@
 import * as engine from '../p2/segments.mjs';
 import {reserve,answer,example} from '../p2/events.mjs';
 import {trace} from './perf.mjs';
-import {equal} from '../p2/replay.mjs';
+import {equal,checksum} from '../p2/replay.mjs';
 export async function damage(space,store,key,change) {
   const db=await new Promise((resolve,reject)=>{
     const r=indexedDB.open('rahal.p2.synthetic.scale.'+space);
@@ -12,6 +12,19 @@ export async function damage(space,store,key,change) {
       const tx=db.transaction(store,'readwrite'), s=tx.objectStore(store), r=s.get(key);
       tx.oncomplete=resolve; tx.onabort=()=>reject(tx.error);
       r.onsuccess=()=>s.put(change(r.result),key);
+    });
+  } finally {db.close();}
+}
+async function rawOwner(space,id) {
+  const db=await new Promise((resolve,reject)=>{
+    const r=indexedDB.open('rahal.p2.synthetic.scale.'+space);
+    r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);
+  });
+  try {
+    return await new Promise((resolve,reject)=>{
+      const tx=db.transaction('meta','readonly'), r=tx.objectStore('meta').get('book');
+      tx.oncomplete=()=>{const p=r.result?.value?.profiles?.[id];resolve(p?{owner:p.owner,generation:p.generation}:null);};
+      tx.onabort=()=>reject(tx.error);
     });
   } finally {db.close();}
 }
@@ -32,8 +45,9 @@ export async function run() {
       if(!cut && this.name==='meta' && args[0]==='blocked') r.addEventListener('success',()=>{cut=true;this.transaction.abort();});
       return r;
     };
-    await probe.audit(c).catch(()=>{});
-    check(cut && await fails(writer.append(reserve({...c,slot:600})),'CORRUPT'),'retry quarantine after abort fences cached writer');
+    let auditError=null;
+    try {await probe.audit(c);} catch(e) {auditError=e.message;}
+    check(cut && auditError==='CORRUPT' && await fails(writer.append(reserve({...c,slot:600})),'CORRUPT'),'retry quarantine after abort fences cached writer');
   } finally {proto.put=put;probe.close();writer.close();}
   const suspect=await engine.importRows(trace(c,130));
   const bystander=await engine.openSegments(suspect.space);
@@ -77,13 +91,71 @@ export async function run() {
     } finally {owner.close();peer.close();}
   }
   if(errors.length) throw Error('malformed ownership input quarantined healthy DB: '+errors.join(','));
+  const raceA=await engine.openSegments(crypto.randomUUID()), raceB=await engine.openSegments(raceA.space);
+  try {
+    const rp=reserve(c);
+    await raceA.append(rp);
+    const takeover=raceB.takeOver(c,1);
+    const row=await raceB.append(answer(rp,1));
+    await takeover;
+    check(row.localSeq===2 && (await raceB.audit(c)).head.localSeq===2,'unawaited takeover allows same-handle append');
+  } finally {raceA.close();raceB.close();}
+  const orphanJ=await engine.openSegments();
+  try {
+    const orphan=example();
+    await damage(orphanJ.space,'pages',[orphan.profileId,1],()=> 'not ours later');
+    check(await fails(orphanJ.append(reserve(orphan)),'CORRUPT'),'never ignore an orphan later page');
+  } finally {orphanJ.close();}
+  const sweepJ=await engine.openSegments(crypto.randomUUID()), sweepPeer=await engine.openSegments(sweepJ.space);
+  try {
+    const sp=reserve(c);
+    await sweepJ.append(sp);
+    const protoGet=IDBObjectStore.prototype.get;
+    let sweepAborted=false;
+    IDBObjectStore.prototype.get=function(...args) {
+      const r=protoGet.apply(this,args);
+      if(!sweepAborted && this.name==='pages') r.addEventListener('success',()=>{sweepAborted=true;this.transaction.abort();});
+      return r;
+    };
+    const deadline=performance.now()+4000;
+    while(!sweepJ.blocked() && performance.now()<deadline) await new Promise(r=>setTimeout(r,20));
+    IDBObjectStore.prototype.get=protoGet;
+    check(sweepAborted && sweepJ.blocked(),'sweep failure freezes the affected handle');
+    check(await fails(sweepPeer.append(reserve({...c,slot:901})),'CORRUPT'),'sweep failure fences a peer handle');
+  } finally {sweepJ.close();sweepPeer.close();}
   const j=await engine.openSegments(crypto.randomUUID());
   const k=await engine.openSegments(j.space);
   try {
-    for(const call of [()=>j.audit({profileId:'bad'}),()=>j.summary({}),()=>j.resume(null),()=>j.history({})]) {
-      let code;
-      try {await call();} catch(e) {code=e.message;}
-      if(!code || code==='CORRUPT'||j.blocked()) throw Error('invalid caller froze healthy storage');
+    for(const [label,index] of [['page',0],['tail',2]]) {
+      const src=await engine.importRows(trace(c,132)), peer=await engine.openSegments(src.space);
+      try {
+        await src.takeOver(c,1);
+        const before=await rawOwner(src.space,c.profileId);
+        await damage(src.space,'pages',[c.profileId,index],x=>x.replace('presented','damaged'));
+        const refused=await fails(peer.takeOver(c,1),'CORRUPT');
+        const after=await rawOwner(src.space,c.profileId);
+        check(refused && !!before && equal(before,after),'takeOver rejects corrupt '+label+' without owner write');
+      } finally {src.close();peer.close();}
+    }
+    for(const [label,change] of [
+      ['count',space=>damage(space,'meta','book',w=>{const b=w.value;b.count++;return {value:b,stamp:checksum(b)};})],
+      ['page-length',space=>damage(space,'meta','book',w=>{const b=w.value;b.profiles[c.profileId].pages.pop();return {value:b,stamp:checksum(b)};})],
+      ['extra-page',space=>damage(space,'pages',[c.profileId,3],()=> '[]')],
+      ['extra-state',space=>damage(space,'states',crypto.randomUUID(),()=>({}))]
+    ]) {
+      const src=await engine.importRows(trace(c,132)), space=src.space;
+      src.close();
+      await change(space);
+      check(await fails(engine.openSegments(space),'CORRUPT'),'directory rejects '+label);
+    }
+    for(const [call,code] of [
+      [()=>j.audit({profileId:'bad'}),'INVALID_PROFILE'],
+      [()=>j.summary({}),'INVALID_PROFILE'],
+      [()=>j.resume(null),'INVALID_PROFILE'],
+      [()=>j.history({}),'INVALID_PROFILE']]) {
+      let got;
+      try {await call();} catch(e) {got=e.message;}
+      if(got!==code||j.blocked()) throw Error('invalid caller froze healthy storage: '+got);
     }
     check(!j.blocked()&&!k.blocked(),'bad input not corruption');
     const p=reserve(c), a=answer(p,1);
@@ -126,7 +198,10 @@ export async function run() {
       await damage(space,n<0?'states':'pages',badKey,x=>n<0?{...x,skills:{}}:mutation(x));
       const t=performance.now(), newEvent=reserve({...c,slot:1001});
       if(kind==='open') check(await fails(engine.openSegments(space),'CORRUPT'),'full on open');
-      else if(kind==='export') check(await fails(source.exportBackup(),'CORRUPT'),'full before export');
+      else if(kind==='export') {
+        check(await fails(source.exportParts(),'CORRUPT'),'full before exportParts');
+        check(await fails(source.exportBackup(),'CORRUPT'),'full before export');
+      }
       else if(kind==='fresh'||kind==='state') check(await fails(source.append(newEvent),'CORRUPT'),'save detects '+kind);
       else {
         if(kind==='old') await source.append(newEvent);
@@ -166,7 +241,8 @@ export async function run() {
     const remote=await peer.openSecond(tab.space), p=reserve(c);
     await tab.append(p);
     const race=await Promise.allSettled([remote.takeOver(c,1),tab.takeOver(c,1)]);
-    check(race.filter(x=>x.status==='fulfilled').length===1,'one real window wins');
+    check(race.filter(x=>x.status==='fulfilled').length===1 &&
+      race.some(x=>x.status==='rejected' && x.reason?.message==='STALE_GENERATION'),'one real window wins');
     const [winner,loser]=race[0].status==='fulfilled'?[remote,tab]:[tab,remote];
     const a=answer(p,1);
     check(await fails(loser.append(a),'NOT_OWNER'),'real window fenced');

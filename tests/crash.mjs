@@ -17,7 +17,7 @@ export async function quota(){
     await j.append(p);
     const q=present(slotContext(p,1),at,'measure');
     await j.append(q);
-    const before=(await j.timeline(c)).map(r=>r.event.eventId);
+    const beforeRows=await j.timeline(c), before=beforeRows.map(r=>r.event.eventId);
     const proto=IDBObjectStore.prototype, put=proto.put;
     let thrown=false, caught=null;
     proto.put=function(...args){
@@ -28,11 +28,11 @@ export async function quota(){
     try{await j.append(a);caught='NO_ERROR';}
     catch(e){caught=(e.name||'')+':'+(e.message||String(e));}
     finally{proto.put=put;}
-    const after=(await j.timeline(c)).map(r=>r.event.eventId);
+    const afterRows=await j.timeline(c), after=afterRows.map(r=>r.event.eventId);
     const blocked=j.blocked();
     const retry=await j.append(respond(q,1,at+1));
-    const final=(await j.timeline(c)).map(r=>r.event.eventId);
-    return {caught,thrown,before,after,blocked,retry:retry.localSeq,final,head:(await j.audit(c)).head};
+    const finalRows=await j.timeline(c), final=finalRows.map(r=>r.event.eventId);
+    return {caught,thrown,before,after,beforeRows,afterRows,finalRows,blocked,retry:retry.localSeq,final,head:(await j.audit(c)).head};
   }finally{j.close();}
 }
 export async function prep(){
@@ -52,10 +52,23 @@ export async function prep(){
 export async function takeoverAfterDamage(){
   const {c,tasks}=fixture(), j=await openSegments();
   try{
+    const owner=async()=>{
+      const db=await new Promise((resolve,reject)=>{
+        const r=indexedDB.open('rahal.p2.synthetic.scale.'+j.space);
+        r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);
+      });
+      try{
+        return await new Promise((resolve,reject)=>{
+          const tx=db.transaction('meta','readonly'), r=tx.objectStore('meta').get('book');
+          tx.oncomplete=()=>{const p=r.result?.value?.profiles?.[c.profileId];resolve(p?{owner:p.owner,generation:p.generation}:null);};
+          tx.onabort=()=>reject(tx.error);
+        });
+      } finally {db.close();}
+    };
     const p=planEvent(c,at,10,{track:c.track,tasks},await j.audit(c));
     await j.append(p);
     const q=present(slotContext(p,1),at,'measure');await j.append(q);
-    const own=await j.ownership(c);
+    const own=await j.ownership(c), before=await owner();
     const db=await new Promise((resolve,reject)=>{
       const r=indexedDB.open('rahal.p2.synthetic.scale.'+j.space);
       r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);
@@ -70,7 +83,9 @@ export async function takeoverAfterDamage(){
     let result,error=null;
     try{result=await j.takeOver(c,own.generation);}
     catch(e){error=e.message||String(e);}
-    return {generationBefore:own.generation,result:result??null,error,blocked:j.blocked()};
+    const after=await owner();
+    return {generationBefore:own.generation,generationAfter:after?.generation??null,
+      ownerUnchanged:!!before&&!!after&&equal(before,after),result:result??null,error,blocked:j.blocked()};
   }finally{j.close();}
 }
 export async function verify(s){

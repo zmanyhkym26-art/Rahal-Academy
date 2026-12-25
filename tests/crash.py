@@ -92,8 +92,9 @@ with ThreadingHTTPServer(('127.0.0.1',0),Files) as server:
             open_lab(ws,origin)
             q=module_call(ws,'quota')
             assert q['thrown'] and q['caught']=='QuotaExceededError:synthetic quota',q
-            assert q['before']==q['after'] and not q['blocked'],q
+            assert q['before']==q['after'] and q['beforeRows']==q['afterRows'] and not q['blocked'],q
             assert q['retry']==len(q['before'])+1 and len(q['final'])==len(q['before'])+1 and q['final'][:len(q['before'])]==q['before'],q
+            assert q['finalRows'][:len(q['beforeRows'])]==q['beforeRows'],q
             assert q['head']['localSeq']==len(q['final']),q
             evidence['quota']=q
             checks+=['quota: rejected DOMException without acknowledging event',
@@ -138,6 +139,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),Files) as server:
         try:
             open_lab(ws3,origin);d=module_call(ws3,'takeoverAfterDamage')
             assert d['error']=='CORRUPT' and d['result'] is None and d['blocked'],d
+            assert d['ownerUnchanged'] and d['generationAfter']==d['generationBefore'],d
             evidence['damagedTakeover']=d
             checks.append('damage: takeOver rejects damaged state and does not rewrite owner/generation')
         finally:

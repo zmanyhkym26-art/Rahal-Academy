@@ -33,7 +33,7 @@ export function card(input,target,now) {
   const history=[], evidence=[], assistance=[], cycles=[];
   let prior, shown, last=null, supported=0, measured=0, status='unmeasured', lastError=null;
   const ladder=[1,3,7,14,30];
-  let first=null,due=null,retryAt=null,level=-1,recover=0,clockUnsafe=false,clock=null,zone;
+  let first=null,due=null,retryAt=null,level=-1,recover=0,clockUnsafe=false,clock=null,zone,exposureGap=null;
   learningDay(now,target.zone);
   for(const raw of input) {
     if(raw.schema!==3||key(raw.context)!==wanted) continue;
@@ -47,9 +47,18 @@ export function card(input,target,now) {
     zone??=c.zone;
     if(c.zone!==zone||(clock!==null&&(t<clock||t-clock>365*DAY))) clockUnsafe=true;
     clock=t;
-    if(e.type==='presented') {shown=t;continue;}
+    if(e.type==='presented') {
+      shown=t;
+      // Record exposure after capturing this item's opening gap; the current
+      // presentation must not count as a prior exposure for itself.
+      exposureGap=last===null?null:t-last;
+      last=t;
+      continue;
+    }
     if(e.type==='hinted') {days.add(day);last=t;continue;}
-    const kind=classify(e), fresh=!seen.has(c.item), gap=last===null?null:shown-last;
+    const kind=classify(e), fresh=!seen.has(c.item);
+    const gap=exposureGap ?? (last===null||shown===undefined?null:shown-last);
+    exposureGap=null;
     const exposed=diagnosticDay.get(c.family)===day;
     const valid=c.day===day && !clockUnsafe && kind==='independent' && fresh && !exposed && !days.has(day);
     const fact={id:e.eventId,day,time:t,kind,score:e.score,error:e.error,reason:e.reason,help:e.help,
@@ -121,7 +130,8 @@ function remediation(history,cycles,today) {
     return nextDay(previous)===day && [...practice.get(previous)].some(level=>practice.get(day).has(level));
   });
   const matching=last?.score===0 && pattern!=='unknown' && errors.filter(f=>f.error===pattern).length>=2;
-  const suspended=cycles.length>=2 && today<=nextDay(cycles.at(-1));
+  // The completion day still uses rest (one cycle per day); switch starts the next learning day.
+  const suspended=cycles.length>=2 && today>cycles.at(-1) && today<=nextDay(cycles.at(-1));
   const kind=suspended?'switch':cycles.includes(today)?'rest':
     supported||matching?'remedy':last?.score===0?(errors.length>1?'diagnose':'contrast'):'none';
   return {kind,pattern:supported?'support':last?.score===0?pattern:null,

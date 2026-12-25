@@ -2,6 +2,33 @@
 
 هذه مراجعة قراءة ساكنة فقط (`deleg_414c8974`) أُجريت قبل آخر إصلاحات يوم 25 ديسمبر؛ لم تُعدّل ملفات من المراجع ولم تُشغّل اختبارات. بعض ملاحظاتها عولج بعد ذلك، وما بقي هنا **ليس PASS** ولا يُبنى عليه اعتماد B.
 
+## حالة الإغلاق في فرع fix/phase-b-review
+
+| البند | الحالة | الدليل |
+|---|---|---|
+| تجاوز فحص الساعة/المنطقة عند resume | **أُصلح** | `p2/day.mjs` فحص الساعة/المنطقة قبل resume؛ اختبار `tests/day.test.mjs` (أحمر ثم أخضر) مع بقاء الاستئناف سليمًا |
+| تكرار المهمة في tasks وdeferred عند تمرير resume ضمن candidates | **أُصلح** | `p2/planner.mjs` يستبعد نسخة pinned canonical من pool؛ اختبار `tests/planner.test.mjs` |
+| null في الفهرس والنسخ | **أُصلح** | `p2/parts.mjs` يتحقق من object/parse/head؛ `p2/backup.mjs` يتحقق من entry/state/rows وJSON؛ اختبارات `tests/backup.test.mjs` و`tests/parts.mjs` |
+| توقيت switch | **أُصلح** | يوم إتمام الدورة الثانية يبقى rest؛ switch في اليوم التالي فقط؛ اختبار في `tests/learning.test.mjs` |
+| transfer=true لكل probe | **أُصلح** | `p2/day.mjs` يستدعي probe دون transfer للاحتفاظ؛ `p2/checks.mjs` يبقي transfer للنقل (U)؛ اختبارات `checks.test.mjs` و`day.test.mjs` |
+| زمن آخر تعرض بعد عرض بلا إجابة | **أُصلح** | `p2/learning.mjs` يسجل opening gap ويحدث last عند presented؛ اختبار `tests/learning.test.mjs` |
+| سباق takeOver/append بلا await | **أُصلح** | segments وstorage يتحققان من المالك token بدل epoch قديم؛ اختبارا `tests/strict.mjs` و`tests/audit.mjs` |
+| sweep يفشل دون كسر كل المقابض | **أُصلح** | `p2/segments.mjs` يكتب status=blocked عند فشل sweep غير المكتشف؛ اختبار في `tests/strict.mjs` |
+| فهرس `null`/head `null` | **أُصلح** | رفض `INVALID_ARCHIVE` مع اختبارات `tests/parts.mjs` |
+| null في state/rows/entry وحقولها | **أُصلح** | رفض `INVALID_ENTRY`/`INVALID_ROW` مع اختبارات `tests/backup.test.mjs` |
+| اختبارات تقبل أي خطأ | **شُددت** | `refused` يطلب رمزًا؛ strict/restore/crash تتحقق من الرمز والحالة بعد الرفض |
+| أرشيف v3 صالح البصمات لكنه دلاليًا تالف | **أُغلق** | اختبار archive معاد التوقيع بتبديل صفوف يرفض `PAGE_ORDER` في `tests/parts.mjs` |
+| تلف بنية الدليل (count/طول pages/صفحة أو حالة زائدة) | **أُغلق** | أربعة اختبارات في `tests/strict.mjs` |
+| takeOver بعد تلف صفحة/ذيل وexportParts بعد التلف | **أُغلق** | اختبارات `tests/strict.mjs` و`tests/crash.mjs` مع إثبات عدم تغير owner/generation |
+| صفحة يتيمة [id,1] | **أُغلق** | `p2/segments.mjs` يفحص كل صفحات البروفايل الجديد؛ اختبار في `tests/strict.mjs` |
+| DOMException وأسبقية الشرط | **أُصلح** | الأقواس في `p2/segments.mjs`؛ strict/crash يغطيان diagnostic abort وحصة قابلة لإعادة المحاولة |
+| فحص `f.novel` في checks.test | **مبرر** | `offer` يستبعد المواقف المرئية مسبقًا، والرفض الحالي بسبب mismatch؛ `f.novel` حارس دفاعي غير قابل للوصول عبر مسار صالح، وُثّق بدل الادعاء بتغطيته |
+| QuotaExceededError غير المتزامن الحقيقي | **مستبعد مبرر** | المحاكاة المتزامنة + rollback/retry تثبت عدم الإقرار؛ ضغط تخزين المتصفح الحقيقي يحتاج جهاز/بيئة ولا يُدّعى تغطيته |
+| انهيار المتصفح أثناء الاستعادة/التفعيل | **مستبعد مبرر** | اختبارات abort/interrupted وstaging تثبت عدم الظهور الجزئي؛ قتل العملية في منتصف الاستعادة يحتاج حاضنة قتل منفصلة وغير مدعى |
+| سباق إعادة تثبيت الحاجز مع كاتب منتظر | **مستبعد مبرر** | اختبارات retry quarantine/peer fence تغطي الترتيب الحالي؛ لا وسيلة حتمية لفرض ترتيب الطابور بين الإلغاء وإعادة المحاولة في هذا النطاق |
+
+التفاصيل الكاملة للحلقة: [B_REVIEW_FIX_REPORT.md](B_REVIEW_FIX_REPORT.md).
+
 ## عولج بعد المراجعة
 
 - `clockUnsafe` كان يستبعد الهدف من `planDay` دائمًا؛ صار `p2/day.mjs` يقترح تدريب practice فقط عند الشذوذ، بلا فتح جديد أو فواصل/نجوم.

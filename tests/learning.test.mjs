@@ -71,12 +71,24 @@ test('09 section 6 calendar, recovery, early answer, absences and skew',()=>{
  const after=api.present({...c,item:78,family:2,zone:'Asia/Aden'},midnight.time+120000);
  const m=card([...events(midnight),...events(after)]);assert.equal(m.total,2);assert.equal(m.status,'initial');
  assert.equal(m.due,midnight.time+D);assert.equal(m.next,after.time+D);
- assert.equal(card([...attempt(2),...attempt(1)]).clockUnsafe,true);
- assert.equal(card([...attempt(2),...attempt(1)]).total,1);
- assert.equal(card([...a,...attempt(400)]).due,at(2));
+ const skew=card([...attempt(2),...attempt(1)]);assert.equal(skew.clockUnsafe,true);assert.equal(skew.next,null);
+ assert.equal(skew.total,1);
+ const jumped=card([...a,...attempt(400)]);assert.equal(jumped.clockUnsafe,true);assert.equal(jumped.next,null);
+ assert.equal(jumped.due,at(2));
  assert.equal(card([...a,...attempt(8)]).due,at(11));
  assert.equal(card([...a,...attempt(2)],c,at(3)).strength,true);
  assert.equal(card([...a,...attempt(2)],c,at(6)).strength,false);
+});
+test('09 an abandoned presentation counts as the last exposure before a later answer',()=>{
+ const first=attempt(1);
+ const abandoned=api.present({...c,item:70,family:7,slot:701},at(2));
+ const t=at(2)+23*3600000;
+ const next=api.present({...c,item:71,family:8,slot:702},t);
+ const log=[...first,abandoned,reply(abandoned,null,{reason:'audio'}),next,reply(next,1,{},t)];
+ const result=card(log,c,at(4));
+ assert.equal(result.recent.at(-1).gap,23*3600000);
+ assert.equal(result.recent.at(-1).delayed,false);
+ assert.equal(result.due,at(2));
 });
 test('09 a success 23 hours after a stable lapse leaves the three-day recovery pending',()=>{
  const failed=[...attempt(1),...attempt(2),...attempt(5),...attempt(6,1,0)];
@@ -95,6 +107,9 @@ test('11 matched errors, fading support and fatigue are local and reset after re
  assert.equal(act([...two,...cycle(2)],2).kind,'rest');
  const stuck=[...two,...cycle(2),...bad(3),...cycle(3)];
  assert.equal(act(stuck,4).kind,'switch');assert.equal(act([...stuck,...attempt(4)],5).kind,'none');
+ // The second remediation cycle finishes on day 3: day 3 is still rest, not switch.
+ assert.equal(act(stuck,3).kind,'rest');assert.equal(act(stuck,3).notify,false);
+ assert.equal(act(stuck,4).notify,true);
  // The suspension is not indefinite: after its return day the skill can be scheduled again.
  assert.equal(act(stuck,5).kind,'remedy');
  const bank=[{...c,pool:'review',item:99,family:99}];

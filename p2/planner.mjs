@@ -110,7 +110,8 @@ export function selectDay({now,minutes=10,writable=true,preferred=null,chosen=nu
   // No per-activity durations: 3-9 minutes is short, 1-2 is practice only.
   // Due and time limits govern new starts only, never a confirmed in-flight step.
   const short = minutes<10;
-  const all = candidates.map(candidate).sort(byNeed);
+  const pool = candidates.map(candidate).sort(byNeed);
+  const all = pinned ? pool.filter(c=>canonical(c)!==canonical(pinned)) : pool;
   function unavailable(c) {
     if (!c.ready) return 'not_ready';
     if (c.blocked) return 'blocked';

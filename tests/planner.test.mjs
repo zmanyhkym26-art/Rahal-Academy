@@ -29,6 +29,14 @@ test('a blocking prerequisite already oldest counts once; duplicate goals cannot
   assert.deepEqual(plan.deferred.map(c=>c.reason),['duplicate','capacity']);
 });
 
+test('a resumed activity present in candidates is selected once, not also deferred as duplicate',()=>{
+  const resume = task(7,'review',{due:1});
+  const candidates = [task(7,'review',{due:1}), task(8,'review',{due:2})];
+  const plan = selectDay({now,resume,candidates});
+  assert.deepEqual(plan.tasks.map(c=>[c.skill,c.reason]),[[7,'resume'],[8,'oldest']]);
+  assert.equal(plan.deferred.some(c=>c.skill===7),false);
+});
+
 test('ties use least evidence diversity, then numeric skill; the caller’s order is pinned, not shuffled',()=>{
   const candidates = Object.freeze([
     task(1,'review',{diversity:2}),task(11),task(2,'review',{item:9,revision:3,order:[3,1,2]}),task(4)

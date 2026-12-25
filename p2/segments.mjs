@@ -180,7 +180,7 @@ function readScope(c) {
 // Checkpoint = complete projection + independently sealed directory of page witnesses.
 // A cold tab or a change by another writer invalidates the volatile identity index.
 export async function openSegments(space=uuid()) {
-  const db=await connect(space), token=uuid(), epochs=new Map();
+  const db=await connect(space), token=uuid();
   let cache, closed=false, frozen=false, quarantineFailure, timer, chain=Promise.resolve(), cursor=0;
   function close() {closed=true;clearTimeout(timer);db.close();}
   async function execute(mode,fn,visit) {
@@ -222,8 +222,8 @@ export async function openSegments(space=uuid()) {
         } catch(e) {
           // Invalid user actions are not evidence of damaged storage. No journal write
           // is queued before every integrity check has passed.
-          if(e instanceof DOMException || ['OPPORTUNITY_TAKEN','EVENT_CONFLICT','NOT_OWNER','INVALID_TURN',
-            'STALE_GENERATION','STALE_PLAN','INVALID_TRANSITION','OPEN_ATTEMPT','CAPACITY','EXPORT_LIMIT'].includes(e.message) && verified) throw e;
+          if((e instanceof DOMException || ['OPPORTUNITY_TAKEN','EVENT_CONFLICT','NOT_OWNER','INVALID_TURN',
+            'STALE_GENERATION','STALE_PLAN','INVALID_TRANSITION','OPEN_ATTEMPT','CAPACITY','EXPORT_LIMIT'].includes(e.message)) && verified) throw e;
           frozen=detected=true;
           s.meta.put('blocked','status');
         }
@@ -270,7 +270,12 @@ export async function openSegments(space=uuid()) {
         return cursor>0;
       });
       if(!closed&&!frozen) timer=setTimeout(sweep,more?16:1000);
-    } catch { if(!closed) frozen=true; }
+    } catch(e) {
+      if(closed||frozen) return;
+      frozen=true;
+      try {await atomic(db,s=>req(s.meta.put('blocked','status')));}
+      catch(cause) {quarantineFailure=Error('QUARANTINE_FAILED',{cause});}
+    }
   }
   try { await full(()=>true); }
   catch(e) {close();throw e;}
@@ -341,14 +346,16 @@ export async function openSegments(space=uuid()) {
         if(!p||p.generation!==expected||!Number.isSafeInteger(expected+1)) throw Error('STALE_GENERATION');
         p.owner=token;p.generation++;save();return p.generation;
       });
-      epochs.set(id,generation);return generation;
+      return generation;
     },
     async append(input) {
-      const event=validate(input), c=event.context, id=c.profileId, generation=epochs.get(id)??1;
+      const event=validate(input), c=event.context, id=c.profileId;
       return fast(async ({s,b,verified:v,page,state,save})=>{
         const p=b.profiles[id], n=p?.head.localSeq??0;
-        if(!p && await req(s.states.count(id))) corrupt();
-        if(n%WIDTH===0 && await req(s.pages.count([id,n/WIDTH]))) corrupt();
+        if(!p) {
+          const pageKey=IDBKeyRange.bound([id],[id,[]]);
+          if(await req(s.states.count(id)) || await req(s.pages.count(pageKey))) corrupt();
+        } else if(n%WIDTH===0 && await req(s.pages.count([id,n/WIDTH]))) corrupt();
         const projection=p?await state(id):empty(id);
         const tail=n?unpack(await page(id,pos(n))):[];
         if(n && (!equal(p.head,{localSeq:tail.at(-1).localSeq,seal:tail.at(-1).seal})||tail.length!==(n-1)%WIDTH+1)) corrupt();
@@ -364,7 +371,7 @@ export async function openSegments(space=uuid()) {
           if(!equal(row.event,event)) throw Error('EVENT_CONFLICT');
           return row;
         }
-        if(p && (p.owner!==token||p.generation!==generation)) throw Error('NOT_OWNER');
+        if(p && p.owner!==token) throw Error('NOT_OWNER');
         v.addresses.check(event);
         let prior=null;
         if(c.turn>1 && event.type==='presented') {

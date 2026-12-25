@@ -47,7 +47,9 @@ test('12/14 a complete eligible gate replaces reviews and resumes with the same 
  const opts={targets:unit,bank:[...bank,...gate],gates:[unit]};
  const p=day(f,5,opts).plan;
  assert.deepEqual(p.tasks.map(a=>[a[0],a[9]]),[[1,'gate'],[2,'gate'],[3,'gate']]);
- assert.equal(day(f,5,{...opts,minutes:3}).plan.tasks.length,1);
+ const short=day(f,5,{...opts,minutes:3}).plan;
+ assert.equal(short.tasks.length,1);
+ assert.equal(short.tasks[0][6],'review');assert.notEqual(short.tasks[0][9],'gate');
  f.save(p);const q=present(slotContext(p,1),at(5),'gate');f.save(q);
  assert.deepEqual(day(f,6,opts).resume,q);assert.deepEqual(day(f,6,opts).plan,p);
  assert.deepEqual(day(f,6,{...opts,writable:false}).plan,null);
@@ -59,6 +61,12 @@ test('12/13 probe substitutes due review and never consumes a second slot',()=>{
  assert.deepEqual(p.tasks.map(t=>t[9]),['week']);
  assert.equal(day(f,8,{...opts,minutes:3}).plan.tasks[0][9],'measure');
  assert.equal(day(f,8,{...opts,bank:[question(c,'week',1)]}).plan,null);
+});
+test('13 a retention probe may reuse a seen situation; transfer remains a separate policy',()=>{
+ const f=fixture();f.learn(1,1);
+ const bank=[{...question(c,'week',99),situation:1}];
+ const plan=day(f,8,{targets:[c],bank,sample:[c]}).plan;
+ assert.deepEqual(plan?.tasks.map(t=>t[9]),['week']);
 });
 test('10/12 begin at a missing prerequisite, then measure it; no free diagnostic stamp',()=>{
  const f=fixture();const path=unit.map((t,i)=>({...t,requires:i?[i]:[]}));
@@ -92,4 +100,18 @@ test('12 stale scope, time or false safety signal cannot unlock another day',()=
  assert.equal(day(f,1).reason,'clock');
  const foreign={...c,unit:2};
  assert.equal(day(f,2,{profile:foreign,targets:[foreign]}).reason,'version');
+});
+test('12 an open attempt cannot bypass clock or zone guards and remains resumable',()=>{
+ const f=fixture();f.learn(1,1);
+ const p=day(f,2).plan;f.save(p);
+ const q=present(slotContext(p,1),at(2));f.save(q);
+ const before=f.rows.length;
+ const stale=day(f,1);
+ assert.equal(stale.plan,null); assert.equal(stale.reason,'clock');
+ const zone=c.zone==='UTC'?'Asia/Aden':'UTC', foreign={...c,zone};
+ const wrongZone=planDay({profile:foreign,rows:f.rows,now:at(2),targets:targets.map(t=>({...t,zone})),bank});
+ assert.equal(wrongZone.plan,null); assert.equal(wrongZone.reason,'clock');
+ const resumed=day(f,2);
+ assert.equal(resumed.reason,'resume'); assert.equal(resumed.plan.eventId,p.eventId);
+ assert.equal(resumed.resume.eventId,q.eventId); assert.equal(f.rows.length,before);
 });

@@ -21,8 +21,12 @@ function safeIndex(text) {
     if(c===']' || c==='}') check(--depth>=0);
   }
   check(!quoted && depth===0);
-  const {body,seal}=JSON.parse(text);
-  check(body?.format==='rahal-parts' && body.version===3 && typeof seal==='string' && hashPattern.test(seal));
+  let parsed;
+  try { parsed=JSON.parse(text); } catch { check(false); }
+  check(parsed && typeof parsed==='object' && !Array.isArray(parsed));
+  const {body,seal}=parsed;
+  check(body && typeof body==='object' && !Array.isArray(body));
+  check(body.format==='rahal-parts' && body.version===3 && typeof seal==='string' && hashPattern.test(seal));
   const {format,version,count,heads,blocks}=body;
   check(canonical({body:{format,version,count,heads,blocks},seal})===text);
   check(Number.isSafeInteger(count)&&count>0&&count<=MAX_ROWS);
@@ -30,6 +34,7 @@ function safeIndex(text) {
   let total=0, last='';
   for(const h of heads) {
     check(Array.isArray(h)&&h.length===2&&isId(h[0])&&h[0]>last);
+    check(h[1] && typeof h[1]==='object' && !Array.isArray(h[1]));
     const {localSeq,seal}=h[1];
     check(canonical(h[1])===canonical({localSeq,seal})&&Number.isSafeInteger(localSeq)&&localSeq>0&&typeof seal==='string'&&/^[0-9a-f]{8}$/.test(seal));
     total+=localSeq; last=h[0];

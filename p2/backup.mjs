@@ -28,12 +28,23 @@ function bounded(text) {
   }
   return text;
 }
-function limits(entries) {
+function limits(entries,compact=false) {
   if (!Array.isArray(entries) || !entries.length || entries.length>MAX_PROFILES) throw Error('PROFILE_LIMIT');
   let count=0;
   for(const entry of entries) {
-    if(!entry || !Array.isArray(entry.rows) || !entry.rows.length || (count+=entry.rows.length)>MAX_EVENTS ||
-       Object.keys(entry).length!==2 || !Object.hasOwn(entry,'state')) throw Error('INVALID_ENTRY');
+    if(!entry || typeof entry!=='object' || Array.isArray(entry) || !Array.isArray(entry.rows) || !entry.rows.length ||
+       Object.keys(entry).length!==2 || !Object.hasOwn(entry,'state') ||
+       !entry.state || typeof entry.state!=='object' || Array.isArray(entry.state) ||
+       typeof entry.state.profileId!=='string' || !entry.state.head || typeof entry.state.head!=='object' || Array.isArray(entry.state.head)) throw Error('INVALID_ENTRY');
+    if((count+=entry.rows.length)>MAX_EVENTS) throw Error('INVALID_ENTRY');
+    for(const row of entry.rows) {
+      if(compact && Array.isArray(row)) {
+        if(row.length<13 || row.length>16) throw Error('INVALID_ROW');
+        continue;
+      }
+      if(!row || typeof row!=='object' || Array.isArray(row) || !row.event || typeof row.event!=='object' || Array.isArray(row.event))
+        throw Error('INVALID_ROW');
+    }
   }
   return count;
 }
@@ -118,11 +129,13 @@ export async function encode(entries,version) {
   return bounded(`{"body":${body},"digest":"${await hash(body)}"}`);
 }
 export async function verifiedBackup(text) {
-  const parsed=JSON.parse(bounded(text));
+  const input=bounded(text);
+  let parsed;
+  try { parsed=JSON.parse(input); } catch { throw Error('UNKNOWN_BACKUP'); }
   if (!parsed || parsed.body?.format!=='rahal-synthetic' || ![1,2].includes(parsed.body.version) ||
       typeof parsed.digest!=='string' || !/^[a-f0-9]{64}$/.test(parsed.digest)) throw Error('UNKNOWN_BACKUP');
   const {body,digest:expected}=parsed;
-  if(limits(body.entries)!==body.count || (body.version===2 && body.count<=PAGE)) throw Error('INVALID_COUNT');
+  if(limits(body.entries,body.version===2)!==body.count || (body.version===2 && body.count<=PAGE)) throw Error('INVALID_COUNT');
   // Canonical representation disallows duplicate keys, trailing data and unknown fields.
   const payload=canonical(body);
   if (`{"body":${payload},"digest":"${expected}"}`!==text || await hash(payload)!==expected) throw Error('DAMAGED_BACKUP');

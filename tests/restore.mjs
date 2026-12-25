@@ -103,7 +103,7 @@ export async function run(stage,state) {
       return request;
     };
     try {
-      check(await storage.restoreBackup(file,space).then(()=>false,()=>lateAbort),'abort during final snapshot verification');
+      check(await storage.restoreBackup(file,space).then(()=>false,e=>e.name==='AbortError') && lateAbort,'abort during final snapshot verification');
     } finally { proto.getAllKeys=getKeys; }
     const afterAbort=await storage.openJournal(space);
     check((await afterAbort.scopes()).length===0 && (await afterAbort.history(pending.context)).length===0,
@@ -121,8 +121,8 @@ export async function run(stage,state) {
     const copy=await storage.openJournal(space);
     try {
       check(await copy.exportBackup()===file,'byte identical re-export');
-      for(const [i,bad] of [file.slice(0,-20), file.replace('"score":1','"score":0'), '{}'].entries()) {
-        check(await storage.restoreBackup(bad,space).then(()=>false,()=>true) && await copy.exportBackup()===file,
+      for(const [i,bad,code] of [[0,file.slice(0,-20),'UNKNOWN_BACKUP'],[1,file.replace('"score":1','"score":0'),'DAMAGED_BACKUP'],[2,'{}','UNKNOWN_BACKUP']]) {
+        check(await storage.restoreBackup(bad,space).then(()=>false,e=>e.message===code) && await copy.exportBackup()===file,
           'bad input leaves good copy intact '+i);
       }
     } finally { copy.close(); }

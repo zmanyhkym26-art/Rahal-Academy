@@ -199,7 +199,6 @@ export async function restoreBackup(text,space=crypto.randomUUID()) {
 export async function openJournal(space) {
   const db = await open(space);
   const token = crypto.randomUUID();
-  const epochs = new Map();
   const ownerKey = id => ['writer',id];
   function audit({profileId}, checkpoint, repair=false) {
     return transaction(db,repair?'readwrite':'readonly',(store,read,done)=>{
@@ -255,7 +254,6 @@ export async function openJournal(space) {
           });
         });
       });
-      epochs.set(profileId,generation);
       return generation;
     },
     scopes() {
@@ -287,7 +285,6 @@ export async function openJournal(space) {
       const event = validate(input);
       if(event.schema!==1) throw Error('USE_SEGMENTS');
       const {context:c} = event;
-      const requested = epochs.get(c.profileId) ?? 1;
       return transaction(db, 'readwrite', (store, read, done) => {
         const meta = store('meta');
         const events = store('events');
@@ -307,7 +304,7 @@ export async function openJournal(space) {
             return done(duplicate.result);
           }
           if (owner.result) {
-            if (owner.result.token !== token || owner.result.generation !== requested) throw new Error('NOT_OWNER');
+            if (owner.result.token !== token) throw new Error('NOT_OWNER');
           } else {
             if (counter.result !== undefined) throw new Error('MISSING_OWNER');
             meta.add({token,generation:1},ownerKey(c.profileId));

@@ -24,8 +24,8 @@ export function planDay({profile,rows,targets,bank,now,gates=[],sample=[],minute
   const gate=gateProgress(state), savedDay=gate?.day??old?.context.day;
   if(old && (savedDay===today||resume||gate?.pending) && ['subject','course','unit','bundle'].some(k=>old.context[k]!==profile[k]))
     return {plan:null,reason:'version'};
-  if(resume) return {plan:old??null,resume,reason:'resume'};
   if(old && (old.context.zone!==profile.zone||savedDay>today||old.time>now||gate?.time>now)) return {plan:null,reason:'clock'};
+  if(resume) return {plan:old??null,resume,reason:'resume'};
   if(gate?.pending) return {plan:old,reason:'resume',nextSlot:state.started+1};
   if(savedDay===today) return {plan:old,reason:'saved'};
   const events=rows.map(r=>r.event), candidates=[];
@@ -59,7 +59,7 @@ export function planDay({profile,rows,targets,bank,now,gates=[],sample=[],minute
     }
     const needsHelp=s.intervention.kind==='remedy' && s.history.at(-1)?.mode!=='remedy';
     if(!needsHelp && !s.clockUnsafe && minutes>=10 && sampled.has(key(t))) {
-      const p=probe(events,t,now,bank,true);
+      const p=probe(events,t,now,bank);
       if(p?.item) {
         const at=s.first+(p.mode==='week'?7:30)*DAY;
         candidates.push({...activity(p.item,'probe',Math.min(s.due??at,at),s.families),mode:p.mode});

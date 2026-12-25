@@ -10,7 +10,8 @@ export async function run() {
   const passed=[];
   const check=(ok,msg)=>{if(!ok) throw Error(msg);passed.push(msg);};
   async function refused(fn,code) {
-    try {await fn();return false;} catch(e) {return !code||e.message===code;}
+    if(!code) throw Error('refusal assertion requires an expected error code');
+    try {await fn();return false;} catch(e) {return code.endsWith('*') ? (e.message||'').startsWith(code.slice(0,-1)) : (e.message===code || e.name===code);}
   }
   const c=example();
   check(typeof api.restoreParts==='function','archive API available');
@@ -37,7 +38,7 @@ export async function run() {
         r.addEventListener('success',()=>{cancelled=true;this.transaction.abort();});
       return r;
     };
-    try {check(await refused(()=>api.restoreParts(archive,space)) && cancelled,'abort after activation request');}
+    try {check(await refused(()=>api.restoreParts(archive,space),'AbortError') && cancelled,'abort after activation request');}
     finally {proto.put=put;}
     check(await refused(()=>openSegments(space),'INCOMPLETE'),'activation rollback keeps staging inaccessible');
     check((await sacrificial.exportParts()).index===archive.index,'activation rollback leaves source intact');
@@ -49,6 +50,13 @@ export async function run() {
   JSON.parse=function(text,...args) {if(text===malformed) parsed=true;return parse.call(this,text,...args);};
   try {check(await refused(()=>api.restoreParts({index:malformed,parts:[]}),'INVALID_ARCHIVE') && !parsed,'reject excess depth before JSON.parse');}
   finally {JSON.parse=parse;}
+  check(await refused(()=>api.restoreParts({index:'null',parts:[]}),'INVALID_ARCHIVE'),'null index is a domain error');
+  check(await refused(()=>api.container({index:'null',parts:[]}),'INVALID_ARCHIVE'),'null index container is a domain error');
+  const badHead=await import('../p2/replay.mjs').then(r=>r.canonical({
+    body:{format:'rahal-parts',version:3,count:1,heads:[[c.profileId,null]],blocks:[[0,1,'0'.repeat(64)]]},
+    seal:'0'.repeat(64)
+  }));
+  check(await refused(()=>api.restoreParts({index:badHead,parts:[]}),'INVALID_ARCHIVE'),'null head state is a domain error');
   const legacy=await original(c,30001);
   try {
     check(await refused(()=>legacy.exportBackup(),'EXPORT_LIMIT'),'legacy single file refuses overflow');
@@ -69,11 +77,11 @@ export async function run() {
     broken[1]=new Blob(['x',parts[1].slice(1)]);
     for(const [label,bad] of [['missing',parts.slice(1)],['damaged',broken],['duplicate',[parts[0],...parts.slice(0,-1)]],
       ['order',parts.toReversed()],['oversize',[new Blob(['0'.repeat(1048577)]),...parts.slice(1)]]]) {
-      check(await refused(()=>api.restoreParts({index,parts:bad})),'refuse '+label);
+      check(await refused(()=>api.restoreParts({index,parts:bad}),'INVALID_ARCHIVE'),'refuse '+label);
     }
-    check(await refused(()=>api.restoreParts({index:index.slice(0,-1),parts})),'refuse truncated index');
-    check(await refused(()=>api.split(big.slice(0,big.size-1))),'container missing byte');
-    check(await refused(()=>api.split(new Blob([big,'!']))),'container extra byte');
+    check(await refused(()=>api.restoreParts({index:index.slice(0,-1),parts}),'INVALID_ARCHIVE'),'refuse truncated index');
+    check(await refused(()=>api.split(big.slice(0,big.size-1)),'INVALID_ARCHIVE'),'container missing byte');
+    check(await refused(()=>api.split(new Blob([big,'!'])),'INVALID_ARCHIVE'),'container extra byte');
     const small=await importRows(trace(example(),129));
     try {
       const bundle=await small.exportParts(), space=crypto.randomUUID(), proto=IDBObjectStore.prototype, add=proto.add;
@@ -84,11 +92,26 @@ export async function run() {
           r.addEventListener('success',()=>this.transaction.abort());
         return r;
       };
-      try {check(await refused(()=>api.restoreParts(bundle,space)) && events===2,'abort mid-restore');}
+      try {check(await refused(()=>api.restoreParts(bundle,space),'AbortError') && events===2,'abort mid-restore');}
       finally {proto.add=add;}
       check(await refused(()=>openSegments(space),'INCOMPLETE'),'no partially visible journal');
       check(await refused(()=>api.restoreParts(bundle,j.space),'TARGET_NOT_EMPTY'),'do not overwrite original');
-      const retry=await api.restoreParts(bundle); retry.close();
+      const retry=await api.restoreParts(bundle);
+      try {
+        check(equal(await retry.audit(c),await small.audit(c)) && (await retry.exportParts()).index===bundle.index,
+          'retry after mid-restore matches source');
+      } finally {retry.close();}
+      const parsed=JSON.parse(bundle.index), forgedOut=api.writer();
+      let swapped=false;
+      for(const part of bundle.parts) {
+        const lines=(await part.text()).trimEnd().split('\n');
+        if(!swapped && lines.length>1) {[lines[0],lines[1]]=[lines[1],lines[0]];swapped=true;}
+        for(const line of lines) forgedOut.add(line);
+      }
+      const forged=await forgedOut.finish({count:parsed.body.count,heads:parsed.body.heads});
+      let forgedError=null;
+      try {await api.restoreParts(forged);} catch(e) {forgedError=e.message||e.name;}
+      check(forgedError==='PAGE_ORDER','reject re-signed semantically corrupt archive: '+forgedError);
     } finally {small.close();}
     const started=performance.now(), copy=await api.restoreParts(reloaded), id=copy.space;
     copy.close();

@@ -65,4 +65,13 @@ export async function auditChecks(check) {
     check(await q.ownership({profileId:{toString:null}}).then(()=>false,e=>e.message==='INVALID_PROFILE'),'invalid profile ownership input');
     check(await q.takeOver({profileId:{toString:null}},1).then(()=>false,e=>e.message==='INVALID_PROFILE'),'invalid profile takeover input');
   } finally {q.close();}
+  const raceSpace=crypto.randomUUID(), ra=await openJournal(raceSpace), rb=await openJournal(raceSpace);
+  try {
+    const rc=example(), rp=reserve({...rc,slot:901,item:91,family:91});
+    await ra.append(rp);
+    const takeover=rb.takeOver(rc,1);
+    const row=await rb.append(answer(rp,1));
+    await takeover;
+    check(row.localSeq===2 && (await rb.audit(rc)).head.localSeq===2,'unawaited legacy takeover allows same-handle append');
+  } finally {ra.close();rb.close();}
 }

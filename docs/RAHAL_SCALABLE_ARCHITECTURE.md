@@ -1,9 +1,9 @@
 # رحّال | المعمارية القابلة للتوسع (Scalable Architecture)
 
-**الإصدار:** 1.0 · 26 ديسمبر 2026
+**الإصدار:** 1.1 — Curriculum/Free Beta · 26 ديسمبر 2026
 **المسؤولية:** البنية البرمجية المستهدفة، قرارات التصميم والحدود والعقود والهجرات، وتحليل الوضع الحالي/الفجوات/الديون التقنية. لا يكرر الرؤية أو خطة التنفيذ التفصيلية أو تقديرات التكلفة.
-**الحالة:** تصميم مرجعي فقط؛ لا تغيير في كود الإنتاج، ولا اختيار خدمات مدفوعة، ولا بدء C.
-**مراجع:** [الرؤية](RAHAL_PRODUCT_VISION.md) · [المحتوى](RAHAL_CONTENT_ARCHITECTURE.md) · [الذكاء](RAHAL_AI_STRATEGY.md) · [خارطة الطريق](RAHAL_TECHNICAL_ROADMAP.md) · [البنية التحتية](RAHAL_INFRASTRUCTURE_PLAN.md) · [الخطة الرئيسية](RAHAL_MASTER_PLAN.md).
+**الحالة:** تصميم مرجعي فقط؛ لا تغيير في كود الإنتاج، ولا اختيار خدمات مدفوعة، ولا بدء C. **Free Beta:** كل المحتوى/الخصائص التعليمية متاحة؛ لا فوترة/أسعار ظاهرة؛ التخطيط التجاري داخلي فقط. **التركيز الحالي:** الإنجليزية والصينية؛ المناهج/الكتب/المواد الأخرى استعداد معماري.
+**مراجع:** [الرؤية](RAHAL_PRODUCT_VISION.md) · [المحتوى](RAHAL_CONTENT_ARCHITECTURE.md) · [الذكاء](RAHAL_AI_STRATEGY.md) · [خارطة الطريق](RAHAL_TECHNICAL_ROADMAP.md) · [البنية التحتية](RAHAL_INFRASTRUCTURE_PLAN.md) · [التسويق](RAHAL_MONETIZATION_STRATEGY.md) · [الخطة الرئيسية](RAHAL_MASTER_PLAN.md).
 
 ## 1. مبادئ معمارية غير قابلة للتفاوض
 
@@ -57,12 +57,12 @@ IndexedDB/local (web) | PostgreSQL + object storage (cloud) | Stripe/محلي ل
 |---|---|---|---|
 | **Identity & Access** | المستخدمون، الجلسات، الأدوار (Student, Parent, Teacher, Creator, Reviewer, School Admin, Platform Admin, Super Admin)، MFA/استعادة | محتوى/سجلات تعلم خام | Tenant boundaries تُفرض هنا + RLS لاحقة |
 | **Tenant/Org** | الأسرة/المدرسة/الفصل، العضويات، الدعوات، الموافقات | الفواتير (تحت Billing) أو التقدم | عزل صارم بين tenants |
-| **Content & Authoring** | المناهج/الصفوف/المقررات/الوحدات/الدروس/الأهداف/المهارات/الأنشطة/الأسئلة/الوسائط، الإصدارات، المراجعة والنشر | حالة الطالب والتقدم | راجع [بنية المحتوى](RAHAL_CONTENT_ARCHITECTURE.md) |
-| **Learning Engine** | أحداث التعلم الدلالية، التقييم/الدليل، تعلم المهارة، سياسات المادة | تأليف المحتوى أو الفوترة | متعدد المواد عبر سياسات؛ لا `en/zh` ثابتة |
-| **Assessment & Activity Engine** | عقود الأنشطة، تقييم الإجابات، المكافآت، بيانات التفاعل | حالة المادة/الخطة اليومية | سجل أنواع الأنشطة (§6) |
-| **Scheduling & Planner** | خطة اليوم/الأسبوع، أولويات، استئناف | الفوترة | قابلية التوسع عبر سياسات أهداف/مسارات |
-| **Progress & Reporting** | إسقاطات التقدم، لوحة الأسرة/المعلم، مؤشرات §9 في GQ | تعديل السجل الأصلي | إعادة حساب من الأحداث + إسقاطات قابلة للإبطال |
-| **Billing & Entitlements** | الخطط، الاشتراكات، الفواتير، القسائم، صلاحيات المحتوى المدفوع | سجل التقدم/التقييم | مشتريات الطفل بموافقة البالغ فقط؛ فصل تام |
+| **Content & Authoring** | Country/EducationSystem/Curriculum/AcademicYear/Grade/Semester/Subject/Textbook/Edition/Chapter/Unit/Lesson/الأهداف/المهارات/الأنشطة/الأسئلة/الواجبات/الاختبارات/الوسائط، الإصدارات، المراجعة والنشر، **تغطية المنهج (Coverage)** | حالة الطالب والتقدم والإتقان | راجع [بنية المحتوى](RAHAL_CONTENT_ARCHITECTURE.md)؛ أكثر من كتاب للمادة؛ ربط الدرس بالطبعة/الصفحة |
+| **Learning Engine** | أحداث التعلم الدلالية، التقييم/الدليل، تعلم المهارة، سياسات المادة | تأليف المحتوى أو الفوترة | متعدد المواد عبر سياسات؛ لا `en/zh` ثابتة؛ مساران School/Independent |
+| **Assessment & Activity Engine** | عقود الأنشطة، تقييم الإجابات، المكافآت، بيانات التفاعل | حالة المادة/الخطة اليومية | يشمل الاختبارات: تشخيص/درس/وحدة/شهري/منتصف/نهائي/نماذج/محاكاة/مقالي؛ التصحيح الجزئي وفق سياسة المادة |
+| **Scheduling & Planner** | خطة اليوم/الأسبوع، أولويات، استئناف، متابعة واجبات | الفوترة | قابلية التوسع عبر سياسات أهداف/مسارات؛ يعمل للصف/الفصل والمسار المستقل |
+| **Progress & Reporting** | إسقاطات التقدم، **إسقاط تغطية المنهج المنفصل**، لوحة الأسرة/المعلم، مؤشرات §9 في GQ | تعديل السجل الأصلي | إعادة حساب من الأحداث + إسقاطات قابلة للإبطال؛ لا خلط تغطية المحتوى بإتقان الطالب |
+| **Billing & Entitlements** | الخطط/الأسعار/الاشتراكات/الفواتير/القسائم/الصلاحيات مستقبلًا فقط؛ **معطلة بالكامل في Free Beta** (`free_beta`) | سجل التقدم/التقييم | أسعار من Admin لا Hardcoded؛ لا عرض للمستخدم في Beta؛ راجع [التسويق](RAHAL_MONETIZATION_STRATEGY.md) |
 | **AI Orchestration** | طلبات AI، RAG، مزودون، حدود، تقييم، تكلفة | حكم الإتقان النهائي | راجع [استراتيجية AI](RAHAL_AI_STRATEGY.md) |
 | **Admin/Ops** | إعدادات، تقارير، نسخ احتياطي، ميزات، مراقبة | بيانات طفل خام بلا سبب | صلاحيات دقيقة + تدقيق |
 | **Audit & Privacy** | سجل وصول/تصدير/حذف/موافقات، سياسات احتفاظ | منطق الأعمال | قابل للتصدير والمراجعة |
@@ -71,9 +71,9 @@ IndexedDB/local (web) | PostgreSQL + object storage (cloud) | Stripe/محلي ل
 
 ### 4.1 فصل ثلاثي
 
-1. **المحتوى (بطيء التغير، إصدارات):** Country, Curriculum, EducationLevel, Grade, Subject, Course, Unit, Lesson, LearningObjective, Skill, ActivityTemplate, Item, Assessment, MediaAsset، مع `version`, `status (draft/review/approved/published/archived)`, `license`, `owner`, `locale`.
+1. **المحتوى (بطيء التغير، إصدارات):** Country, EducationSystem, Curriculum, AcademicYear, Grade, Semester, Subject, Textbook, Edition, Chapter, Unit, Lesson, LearningObjective, Skill, ActivityTemplate, Item, Homework, Assessment, MediaAsset، مع `version`, `status (draft/review/approved/published/archived)`, `license`, `owner`, `locale`, `sourceRefs[{editionId,pages[]}]`؛ الهيراركية الكاملة في [المحتوى §2](RAHAL_CONTENT_ARCHITECTURE.md). `accessTier` مستقبلي فقط ولا يقفل شيئًا في Beta.
 2. **التعلم (append-only):** `LearningEvent` (معرّف، tenant/profile، محاولة/نشاط/هدف/مهارة/إصدار محتوى/سياسة، وقت/منطقة، نتيجة/دعم/سبب)، `Plan/Decision` كأحداث تحكم، `Checkpoint`. لا حذف/تعديل للتاريخ؛ التصحيح حدث/إشعار جديد.
-3. **المشتقات (قابلة لإعادة البناء):** بطاقات مهارة، تقدم، تقارير، خطط، مؤشرات جودة — قابلة للإبطال وإعادة الحساب من الأحداث.
+3. **المشتقات (قابلة لإعادة البناء):** بطاقات مهارة، تقدم، تقارير، خطط، مؤشرات جودة، **إسقاط Coverage** المنهج — قابلة للإبطال وإعادة الحساب؛ لا تُخلط تغطية المحتوى المعتمد مع تقدم الطالب/إتقانه.
 
 ### 4.2 الهوية والإصدارات
 
@@ -92,7 +92,8 @@ IndexedDB/local (web) | PostgreSQL + object storage (cloud) | Stripe/محلي ل
 
 ## 5. محرك التعلم متعدد المواد
 
-- **Domain:** `LearningEvent` عام: `tenantId`, `profileId`, `contentRef{subject, course, unit, lesson, objective, skill, skillVersion, activity, item, contentVersion}`, `interaction` (input/response metadata بلا حفظ نص حر/صوت افتراضيًا), `evaluation` (score? support? errorCode? novelty? mode?), `context` (day, zone, policy, tool/device type), `timestamps`.
+- **Domain:** `LearningEvent` عام: `tenantId`, `profileId`, `contentRef{country?, educationSystem?, curriculum?, academicYear?, grade?, semester?, subject, textbook?, edition?, chapter?, unit, lesson, objective, skill, skillVersion, activity, item, contentVersion}`, `pathKind`, `interaction` (input/response metadata بلا حفظ نص حر/صوت افتراضيًا), `evaluation` (score? support? errorCode? novelty? mode?), `context` (day, zone, policy, tool/device type), `timestamps`.
+- **استقلال المواد والدروس:** كل `Lesson`/`Item` مرتبط بمعرّفات ثابتة (ليس بالعنوان/رقم الصفحة)؛ إضافة مادة/كتاب/صف أو إعادة ترتيب لا تغيّر `contentRef`/المهارات القائمة؛ اختبارات عزل إلزامية: إضافة مادة/كتاب تجريبي جديد لا تغيّر أحداث/تقدم/تغطية الإنجليزية أو الصينية.
 - **سياسة المادة (Policy Plugin):** تسجيل سياسة لكل مادة/نوع مهارة:
   - لغات: F/R/U، استدعاء/اختيار/إنتاج/نطق/كتابة، فواصل 1/3/7/14/30 كافتراضية، دعم التلميح.
   - رياضيات: خطوات حل، صيغ، دقة رمزية/عددية، أنواع أخطاء، تقديم برهان/رسم.

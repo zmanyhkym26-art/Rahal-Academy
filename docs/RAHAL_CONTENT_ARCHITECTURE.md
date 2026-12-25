@@ -1,115 +1,155 @@
 # رحّال | معمارية المحتوى التعليمي (Content Architecture)
 
-**الإصدار:** 1.0 · 26 ديسمبر 2026
-**المسؤولية:** نموذج المحتوى متعدد المواد/المناهج/اللغات، دورة التأليف والمراجعة والنشر والإصدارات، وعقد الحزمة والوسائط. لا يكرر محرك الأنشطة/التقييم أو المعمارية العامة أو التصميم.
-**الحالة:** تصميم مرجعي؛ لا CMS أو استيراد/نشر أو محتوى حقيقي الآن.
-**مراجع:** [المعمارية](RAHAL_SCALABLE_ARCHITECTURE.md) · [محرك الأنشطة §6](RAHAL_SCALABLE_ARCHITECTURE.md) · [رؤية المنتج](RAHAL_PRODUCT_VISION.md) · [الذكاء](RAHAL_AI_STRATEGY.md) · [خارطة الطريق](RAHAL_TECHNICAL_ROADMAP.md).
+**الإصدار:** 1.1 — Curriculum & Free Beta · 26 ديسمبر 2026
+**المسؤولية:** نموذج المحتوى متعدد المواد/المناهج/اللغات، هيراركية المناهج والكتب، دورة التأليف والمراجعة والنشر والإصدارات، وتتبع التغطية. لا يكرر محرك الأنشطة/التقييم أو المعمارية العامة أو التصميم.
+**الحالة:** تصميم مرجعي؛ **لا جمع مناهج/كتب حقيقية، لا تأليف مقررات كاملة، لا CMS/نشر، ولا محتوى رياضيات/فيزياء/أحياء الآن**. التركيز التنفيذي الحالي: **الإنجليزية والصينية فقط**؛ الباقي استعداد معماري.
+**Free Beta:** جميع الدروس/الخصائص التعليمية الحالية مجانية؛ لا أسعار/خطط/Locked-by-payment؛ صلاحيات الدفع مستقبلية فقط.
+**مراجع:** [المعمارية](RAHAL_SCALABLE_ARCHITECTURE.md) · [محرك الأنشطة §6](RAHAL_SCALABLE_ARCHITECTURE.md) · [رؤية المنتج](RAHAL_PRODUCT_VISION.md) · [الذكاء](RAHAL_AI_STRATEGY.md) · [خارطة الطريق](RAHAL_TECHNICAL_ROADMAP.md) · [التسويق](RAHAL_MONETIZATION_STRATEGY.md).
 
 ## 1. المبادئ
 
-- **المحتوى بيانات لا كود:** الدروس/الأسئلة/الوسائط/الإجابات تُخزّن كبيانات مُصدّرة بإصدار، لا نصوصًا مدفونة في ملفات JS.
-- **هوية دلالية مستقرة:** المعرّفات UUID/ULID دائمة عبر الترجمات وإعادة الترتيب؛ تغيير العنوان لا يصفّر الإنجاز.
-- **فصل الطبقات:** Curriculum (هيكل) ≠ ContentVersion (نص/وسائط) ≠ AssessmentSpec (كيف يُقاس) ≠ LearningPolicy (كيف يُقرأ الدليل) ≠ MediaAsset (الأصل والترخيص).
-- **إصدار ⇄ مراجعة ⇄ اعتماد:** لا ينشر محتوى للطفل بلا مراجعة بشرية حسب النوع/الخطر (لغوي/علمي/صوت/ترجمة/حقوق).
-- **التحقق قبل التفعيل:** حزمة/سؤال ناقص الهدف/العائلة/البديل/الترخيص/الإجابة يُرفض قبل الوصول للطفل (يرتبط P2-15).
+- **المحتوى بيانات لا كود:** الدروس/الأسئلة/الكتب/الوسائط/الإجابات تُخزّن كبيانات مُصدّرة بإصدار، لا نصوصًا مدفونة في ملفات JS.
+- **هوية دلالية مستقرة:** المعرّفات UUID/ULID دائمة عبر الترتيب/الترجمة/الإصدارات؛ تغيير العنوان أو رقم الصفحة لا يصفّر الإنجاز.
+- **فصل الطبقات:** Curriculum (هيكل) ≠ Textbook/Edition (مصدر) ≠ ContentVersion (نص/وسائط) ≠ AssessmentSpec (كيف يُقاس) ≠ LearningPolicy (كيف يُقرأ الدليل) ≠ MediaAsset (الأصل والترخيص).
+- **فصل المنهج عن محرك التعلم:** المحرك يستهلك `ContentRef` (معرّفات + إصدار + مهارة/هدف) ولا يعرف «كتاب الصف الخامس» إلا كسياق/تنظيم.
+- **مساران:** `school_curriculum` (منهج مدرسي كامل: صف/فصل/كتاب/أبواب) و`independent_learning` (لغات/مهارات/دورات مستقلة عن الصف). كلاهما يستخدم نواة التعلم نفسها.
+- **التحقق قبل التفعيل:** حزمة/سؤال ناقص الهدف/العائلة/البديل/الترخيص/الإجابة يُرفض قبل الوصول للطفل (P2-15).
+- **مراجعة بشرية:** لا يُعتمد محتوى مستخرج/مولد آليًا من كتب قبل مراجعة لغوية/علمية/تربوية بشرية وترخيص موثق.
+- **Free Beta:** لا تُستخدم `accessTier` لقفل أي محتوى/خاصية تعليمية الآن؛ التخطيط المستقبلي فقط.
 - **العمل دون شبكة:** المحتوى المعتمد يُحزم محليًا مع بصمات وإصدار؛ التحديث تدريجي وقابل للرجوع (P2-20).
-- **الخصوصية:** لا محتوى طفل ضمن CMS؛ صلاحيات المحرر لا تفتح سجلات المتعلمين؛ لا نصوص/صور أشخاص دون ترخيص وموافقة.
+- **الخصوصية:** لا محتوى طفل ضمن CMS؛ صلاحيات المحرر لا تفتح سجلات المتعلمين؛ لا نصوص/صور أشخاص دون ترخيص.
 
-## 2. الهرمية التعليمية (مرنة وخارج المدرسة أيضًا)
+## 2. الهرمية التعليمية (ممتدة ومرنة)
 
 ```
-Country (اختياري)
-└─ Curriculum (مثال: ministère/معيار/مسار بديل/Cambridge/IB/غير مناهج)
-   └─ EducationLevel (ابتدائي/إعدادي/ثانوي/جامعي/بالغ/حر)
-      └─ Grade (صف/سنة دراسية/بدون)
-         └─ Subject (لغة/رياضيات/فيزياء/...)
-            └─ Course (نسخة/إصدار/نطاق)
-               └─ Unit
-                  └─ Lesson
-                     └─ Learning Objective (هدف أداء قابل للقياس)
-                        └─ Skill (مهارة/مستوى/إصدار دلالة)
-                           └─ Activity / Assessment (نشاط/بند)
-                              └─ ActivityTemplate / Item / MediaAsset
+Country (الدولة)
+└─ EducationSystem (النظام التعليمي/السلطة/المسار)
+   └─ Curriculum (المنهج/الإصدار)
+      └─ AcademicYear (السنة الدراسية)
+         └─ Grade (الصف الدراسي)
+            └─ Semester (الفصل الدراسي: أول/ثاني/سنوي)
+               └─ Subject (المادة: English/Chinese/... مستقبلًا)
+                  └─ Textbook (الكتاب المدرسي؛ أكثر من كتاب للمادة)
+                     └─ Edition (إصدار الكتاب/الطبعة/السنة/الترخيص)
+                        └─ Chapter (الباب)
+                           └─ Unit (الوحدة)
+                              └─ Lesson (الدرس؛ مرتبط بصفحات/مصدر)
+                                 ├─ Learning Objective (هدف قابل للقياس)
+                                 │  └─ Skill (مهارة + إصدار دلالة)
+                                 ├─ Activity / Homework / Assessment (أنشطة/واجب/اختبار)
+                                 └─ MediaAsset / SourceReference
 ```
 
-- **خارج المناهج:** `curriculum` nullable أو `custom`، `grade` nullable؛ مسارات حسب الاهتمام/الاستعداد/العمر لا الصف حصرًا.
-- **الصلابة:** المقرر قد يعبر مستويين/صفين؛ المهارة قد تتكرر في مقررات متعددة بلا تكرار سجل الطالب (تربط عبر `skillVersionId`). لا اعتماد على عنوان الدرس كهوية.
-- **الصف ≠ مستوى اللغة:** مستوى اللغة (CEFR/HSK/YCT أو إطار المادة) مستقل عن الصف؛ المقرر يحدد متطلباته.
-- **التنظيم متعدد اللغات:** `locale` للواجهة و`targetLanguage` للمحتوى اللغوي؛ ترجمة العنوان/الوصف لا تغيّر المعرّف.
+- **المرونة:** بعض الأنظمة بلا `Semester` أو بفصول ثلاثية، أو كتاب موحد للسنة، أو وحدة تعبر بابًا؛ الحقول اختيارية/قابلة للتكوين مع `orderPath[]`/`structureProfile` لكل نظام/منهج. لا نفرض ترتيب الدول نفسه.
+- **مسارات مستقلة:** `independent_learning` قد تتخطى Country/Curriculum/Grade/Textbook وتُربط بمستوى/مسار/دورة/مهارة؛ لا تظهر كصف مدرسي ولا تتطلب كتابًا.
+- **تعدد المواد:** إضافة مادة/منهج/كتاب/صف جديد = بيانات + سياسة مادة + محتوى؛ **لا تعديل للنواة**.
+- **العالمية:** `locale` للواجهة و`targetLanguage`/`languageOfInstruction` للمحتوى؛ العناوين مترجمة بلا تغيير المعرّف.
+- **الأولوية الحالية:** English + Chinese فقط (School/Independent حيث يلزم)؛ الرياضيات/العلوم لاحقًا حسب أولوية المالك (الرياضيات ثم الفيزياء والأحياء) دون إنشاء محتوى الآن.
 
 ## 3. الكيانات والمخطط المقترح (مفاهيمي)
 
 | الكيان | حقول أساسية | ملاحظات |
 |---|---|---|
-| `Subject` | id, code, defaultLocale, gradingModel, policyId | مثال: language/zh, math/algebra, physics, cs/programming |
-| `Curriculum` | id, country?, authority?, version, license | لا حصر ببلد/منهج |
-| `EducationLevel` / `Grade` | id, name, levelOrder, ageHint? | ageHint إرشادي لا حكم |
-| `Course` | id, subjectId, curriculumId?, gradeId?, title, locale, version, status, accessTier (free/paid/trial), prerequisites | `accessTier` قرار أعمال لا حالة تعلم |
-| `Unit` | id, courseId, order, objectives[], estimatedMinutes | إعادة الترتيب لا تكسر المهارة |
-| `Lesson` | id, unitId, title, body blocks (نص/صورة/فيديو/صوت/تفاعل), objectives[], skillRefs[], version, status | نص عربي/إنجليزي/صيني؛ اتجاه محتوى معزول |
-| `LearningObjective` | id, statement, measurableVerb, academicStandardRefs?, skillRefs[], successCriteria[] | هدف قابل للملاحظة |
-| `Skill` + `SkillVersion` | id, subjectId, code, semanticVersion, description, prerequisites[], policyProfile, language? | إصدار دلالي مستقل عن إصدار المقرر |
-| `ActivityTemplate` | id, type (multiple_choice/fill_blanks/order/...), schemaVersion, renderSpec, capabilities[], accessibilitySpec | عقد مع محرك الأنشطة |
-| `Item` | id, templateId, skillRefs/metricRef, familyId, situationId?, difficultyBand?, stem/body, choices/tokens/formula, answerKey, distractors/errorMap, hints[], explanation, mediaRefs[], locale, version, status, license, author, reviewer | بند تقييم/تمرين؛ عائلات تمنع التسريب |
-| `Assessment` | id, course/unit, blueprint{objective weights, item families/band}, timeLimit?, attemptsPolicy, accessTier, status | اختبار وحدة/بوابة/تشخيص/مهارة |
-| `MediaAsset` | id, type(image/audio/video/svg/font), storageKey, bytes, hash, license{type, holder, expires?}, altText{locale}, locale?, transcript?, provenance | وسائط ثقيلة لا تُدرج في JSON كـ base64 |
-| `ContentRelease` | id, version, manifest hash, item/asset ids+hashes, policy versions, createdBy, approvedBy, publishedAt, rollbackOf | حزمة قابلة للتحقق/التراجع |
+| `Country` | id, code, name, defaultLocale, educationSystems[] | اليمن/السعودية/مصر... لاحقًا؛ لا افتراض منهج موحد |
+| `EducationSystem` | id, countryId, name, authority?, structureProfileId | يحدد وجود فصول/أعوام/مراحل |
+| `Curriculum` | id, educationSystemId, name, version, license, status, effectiveYear? | منهج رسمي/إطار/مسار مستقل |
+| `AcademicYear` | id, label, start/end?, curriculumId | 2026/2027 افتراضيًا لاحقًا |
+| `Grade` | id, educationSystemId, name, levelOrder, ageHint? | الصف الخامس ثم السابع أولوية لاحقة |
+| `Semester` | id, academicYearId, name, order?, kind | أول/ثاني/سنوي/رباعي حسب النظام |
+| `Subject` | id, code, name, gradingModel, policyId | لغة/رياضيات/فيزياء... |
+| `Textbook` | id, subjectId, curriculumId, gradeId?, title, locale, editionIds[], accessTier (مستقبلي) | أكثر من كتاب للمادة نفسها |
+| `Edition` | id, textbookId, editionLabel, publisher?, publishedYear?, license, sourceRef, status | طبعة/إصدار كتاب مستقل عن إصدار المحتوى الرقمي |
+| `Chapter` | id, editionId, order, title, pageRange? | باب الكتاب |
+| `Unit` | id, chapterId?, order, title, objectives[], estimatedMinutes | وحدة تعلم |
+| `Lesson` | id, unitId, title, order, sourceRefs[{editionId,pages[]}], objectives[], skillRefs[], body blocks, version, status | ربط بالكتاب/الطبعة/الصفحة |
+| `LearningObjective` | id, statement, measurableVerb, standardRefs?, skillRefs[], successCriteria[] | قابل للملاحظة |
+| `Skill` + `SkillVersion` | id, subjectId, code, semanticVersion, description, prerequisites[], policyProfile | إصدار دلالي مستقل |
+| `ActivityTemplate` | id, type, schemaVersion, renderSpec, capabilities[], accessibilitySpec | عقد مع محرك الأنشطة |
+| `Item` | id, templateId, skillRefs/metricRef, familyId, situationId?, difficultyBand?, stem/body, choices/tokens/formula, answerKey, distractors/errorMap, hints[], explanation, mediaRefs[], locale, version, status, license | بنك أسئلة/تمارين |
+| `Homework` | id, lessonId/unitId, assignmentRefs[], duePolicy?, description, status | واجب منزلي؛ اختياري لكل درس |
+| `Assessment` | id, scope(lesson/unit/month/midterm/final/placement/past-paper/simulation), blueprint, itemRefs/families, timeLimit?, attemptsPolicy, status | أنواع الاختبارات المطلوبة |
+| `MediaAsset` | id, type, storageKey, bytes, hash, license, altText{locale}, locale?, transcript?, provenance | وسائط ثقيلة لا base64 |
+| `ContentRelease` | id, version, manifest hash, item/asset ids+hashes, policy versions, createdBy, approvedBy, publishedAt, rollbackOf | حزمة موثقة قابلة للتحقق/الرجوع |
 | `ReviewRecord` | id, contentRef, reviewer, role, checks[], decision, notes, timestamp | مساءلة الاعتماد |
 
-**الأسئلة والبدائل:** لكل بند `correct`/`acceptedAnswers` أو معيار تقييم؛ `errorMap` يربط الخطأ المتوقع بفئة (word/order/tone/calculation/concept...)؛ `familyId` يمنع تكرار نفس القالب في قياس واحد؛ `situationId` يميز موقف النقل عن الاحتفاظ؛ `difficultyBand` تصنيف مبدئي لا معايرة تلقائية.
+- **الأسئلة:** `correct`/`acceptedAnswers`/rubric، `errorMap`، `familyId` يمنع التسريب، `situationId` للنقل، `difficultyBand` تصنيف مبدئي لا معايرة تلقائية.
+- **الرياضيات/العلوم (استعداد فقط):** `formula` (LaTeX/AsciiMath/MathML بإصدار)، `units`, `tolerance`/symbolic equivalence، خطوات/محاكاة معزولة؛ **لا محتوى فعلي الآن**.
+- **الأسئلة المقالية:** rubric/معايير/درجات جزئية ومراجعة بشرية؛ لا تُصحح آليًا بلا معيار واضح.
+- **`ContentRef` الموحد:** `{contentId, contentVersionId, subjectId, course/curriculum/grade? , unitId/lessonId/objectiveId/skillId/skillVersion, activity/itemId, policyId}` — يستخدمه المحرك والتقارير بلا افتراض مادة.
 
-**الرياضيات/العلوم:** `formula` (LaTeX/AsciiMath/MathML معرّف بإصدار)، `units`, `tolerance`/symbolic equivalence، خطوات حل/محاكاة كـ spec معزول؛ لا يُقبل نص لغوي لمقارنة صيغة. **البرمجة:** كود/اختبارات معزولة/بيئة تنفيذ آمنة (sandbox) كعقد منفصل. **المهارات العملية:** rubric/observational evidence لا تُحوّل إلى اختيار من متعدد.
+## 4. استيراد الكتب والمصادر (مستقبلي)
 
-## 4. دورة حياة المحتوى وCMS
+| الخطوة | الوصف | قواعد القبول |
+|---|---|---|
+| 1. الإذن والمصدر | تسجيل كتاب/ملف PDF/Word/صور/JSON مع مالك الترخيص ونطاق الاستخدام | لا استيراد بلا ترخيص/تصريح واضح؛ لا رفع كتب محمية بلا إذن |
+| 2. استخراج أولي | OCR/استخراج نص/صور/فهرس (PDF/Word/صور) مع ثقة/موضع صفحة | الاحتفاظ بالأصل القابل للتحقق وبصماته؛ لا ادعاء دقة OCR كاملة |
+| 3. بناء الفهرس | مقترح أبواب/وحدات/دروس/صفحات/أهداف/مفاهيم/قوانين | مسودة قابلة للتصحيح البشري؛ لا نشر تلقائي |
+| 4. ربط وتأليف أصلي | ربط الدرس بالكتاب/الطبعة/الصفحة + كتابة شرح/أمثلة/تمارين أصلية | محتوى أصلي/مصرح؛ لا نسخ حرفي محمي؛ إسناد للمصدر |
+| 5. مراجعة بشرية | لغوية/علمية/تربوية/وصول/حقوق لكل درس/سؤال | سجل مراجعة موقّع؛ **لا اعتماد لمحتوى مولّد آليًا قبل المراجعة** |
+| 6. النشر والإصدار | حزمة إصدار مع بصمات/ترخيص/فهرس | اجتياز الفحوص الآلية + العينة البشرية |
+| 7. التحديث | إصدار جديد/كتاب بديل/ترتيب جديد/سحب بند | تقدم الطالب وتاريخه لا يتأثران؛ الإصدار القديم يبقى للسجل (P2-20) |
+
+- **استيراد/تصدير:** JSON/CSV/JSONL + ZIP/JSONL+وسائط ببصمات؛ Dry-run قبل الكتابة؛ تقرير أخطاء صفّي؛ حزم `.rah` للتعلم منفصلة عن `content-release`.
+- **المعاينة:** هاتف/تابلت/حاسوب، RTL/LTR/لغات، صحيح/خطأ/تلميح/وصول/بدون اتصال.
+- **الحذف:** أرشفة/سحب؛ لا حذف نهائي لمحتوى ارتبط بمحاولات؛ بديل عند سحب بند قياس.
+
+## 5. تتبع تغطية المنهج (Curriculum Coverage)
+
+يُحسب لكل `Edition/Textbook/Grade/Subject` في نافذة إصدار محددة، منفصلًا تمامًا عن تقدم المتعلم:
+
+| المؤشر | الصيغة/المصدر | قاعدة |
+|---|---|---|
+| عدد الدروس الرسمية | `officialLessonCount` من فهرس الكتاب/المنهج المعتمد | لا يُستنتج من عناوين قائمة فحسب |
+| الدروس المتوفرة | دروس لها `status=published` + محتوى أصلي + مراجعة | أسماء بلا محتوى لا تُحتسب |
+| الدروس الناقصة | الرسمية − المتوفرة (مع قائمة) | تظهر بوضوح |
+| الدروس المراجعة/المعتمدة | دروس لها `ReviewRecord` معتمد + أهداف/تقييم | «مراجعة» ≠ «منشورة»؛ نعرض الحالتين |
+| الأهداف المغطاة | أهداف رسمية لها درس معتمد + أنشطة/تقييم مناسب | لا يُعد الهدف مغطى بمجرد ذكره |
+| التمارين/الاختبارات | عدد البنود/العائلات/الاختبارات المعتمدة لكل درس/وحدة | تظهر التغطية لا العدد فقط |
+| نسبة اكتمال المنهج | midpoint مقيد | **لا يُعلن 100% لمجرد وجود أسماء دروس؛ تحتاج محتوى معتمد + تقييم + مراجعة** |
+| تقدم المتعلم | من أحداث التعلم/بطاقات المهارة/الخطط | منفصل: «طلبه إتقان طالب» ≠ «المحتوى مكتمل» |
+
+- إسقاط Coverage يُحسب من بيانات المحتوى/الإصدارات (خلفية/عند النشر)؛ لا يُخلط مع `Progress` أو `Mastery`.
+- واجهة الأسرة/المعلم تعرض «المنهج: 3/4 دروس معتمدة (75%)» و«تقدم الطالب: 2/4 دروس، إتقان: ...» منفصلين مع سبب الفرق.
+- **معايير القبول:** لا 100% بلا محتوى/تقييم/مراجعة؛ تحديث الإصدار يعيد حساب التغطية دون مسّ التقدم؛ تقرير فجوات لكل مادة/كتاب/صف؛ اختبارات تأكد أن إضافة مادة/كتاب جديد لا تغيّر تغطية/سجلات الإنجليزية/الصينية القائمة.
+
+## 6. دورة حياة المحتوى وCMS
 
 ```
-Draft → Automated Validation → Linguistic/Subject Review → Accessibility & Media Rights
+Draft → Automated Validation → Linguistic/Subject Review → Accessibility & Rights
       → Pilot/QA (synthetic) → Approved → Published (versioned release)
       ← Changes via new Draft/Version (immutable published versions)
       ↳ Rollback to previous Release (history preserved)
 ```
 
-- **أدوار:** Creator (مسودة)، Reviewer (لغوي/مادة/وصول)، Approver (نشر/ترخيص)، Admin (إعدادات)؛ فصل المهام للسلامة (Reviewer مستقل عن منشئ نفس البند عند الإعلان). صلاحيات دقيقة بلا وصول لسجلات الأطفال.
-- **تعديل/حذف:** «حذف» = أرشفة/سحب من الإصدارات الجديدة؛ لا حذف نهائي لمحتوى ارتبط بمحاولات/تقارير؛ لا حذف أصل مستخدم في نسخة منشورة بلا بديل/خطة.
-- **المعاينة:** معاينة هاتف/تابلت/حاسوب، RTL/LTR/لغات، حالات صحيحة/خاطئة/تلميح/وصول/بدون اتصال؛ معاينة الصوت/الفيديو/الوسائط قبل النشر.
-- **الاستيراد/التصدير:** JSON/CSV للأسئلة + ZIP/JSONL + وسائط ببصمات؛ استيراد تحقّق جاف (dry-run) قبل الكتابة؛ تقرير أخطاء صفّيًا؛ حزم `.rah` للتعلم/النسخ منفصلة عن حزم المحتوى `content-release`.
-- **النسخ والترجمة:** استنساخ وحدة/درس/سؤال مع معرّفات جديدة و`derivedFrom`؛ ترجمة الواجهة/الشرح دون نسخ سجل الطالب؛ لا تغيير إجابة صحيحة في إصدار منشور.
+- **أدوار:** Creator (مسودة)، Reviewer (لغوي/مادة/وصول)، Approver (نشر/ترخيص)، Admin (إعدادات)؛ فصل المهام؛ صلاحيات بلا وصول لسجلات الأطفال.
+- **تعديل/حذف:** أرشفة/سحب من الإصدارات الجديدة؛ لا حذف تاريخ مرتبط بمحاولات.
+- **إدارة من اللوحة:** إضافة Country/EducationSystem/Curriculum/AcademicYear/Grade/Semester/Subject/Textbook/Edition/Chapter/Unit/Lesson/Objective/Skill/Activity/Homework/Assessment دون تعديل الكود؛ المحتوى منفصل عن العرض.
+- **Free Beta مقابل المستقبل:** `accessTier` حقل تخطيطي مستقبلي؛ خلال Beta كل الدروس/الخصائص متاحة؛ التفعيل لاحقًا من Admin عبر إعدادات/Feature Flags بلا Hardcoded Pricing.
 
-## 5. التحقق وقواعد الجودة الآلية
+## 7. التحقق وقواعد الجودة الآلية
 
 | الفحص | مثال | مانع نشر؟ |
 |---|---|---|
 | سلامة المخطط | حقول ناقصة/نوع خاطئ/إصدار غير مدعوم | نعم |
-| المراجع الدلالية | هدف/مهارة/متطلب غير موجود أو دورة تبعيات | نعم |
-| عدم تسريب الإجابة | نص prompt/خيار/صورة يكشف إجابة بند قياس/مفتاح تلميح | نعم |
-| عائلات/بدائل | بند قياس بلا عائلة أو بديل مطلوب/عناوين مكررة | نعم |
-| تصحيحات وبدائل | إجابة صحيحة ناقصة/مربكة؛ Pinyin/رمز/نغمة غير مفصولة | نعم للقياس |
-| وصول | alt text، تباين، تسميات، بديل نصي للصوت، تخطي | نعم للأساسيات |
-| ترخيص | أصل بلا ترخيص/مصدر/انتهاء | نعم |
-| وسائط | حجم/صيغة/بصمة/فيديو بلا ترجمة/نص | حسب النوع |
-| لغوي/موضوعي | مراجعة بشرية موقعة | نعم للنشر |
-| اختبار حزمة | بصمة/عدد/ترتيب صفحات/تحميل دون اتصال | نعم للتفعيل (P2-15/19) |
+| المراجع الدلالية | هدف/مهارة/متطلب/كتاب/طبعة/صفحة غير موجود/دورة تبعيات | نعم |
+| عدم تسريب الإجابة | prompt/خيار/صورة/تلميح يكشف إجابة قياس | نعم |
+| عائلات/بدائل | قياس بلا عائلة/بديل مطلوب/عناوين مكررة | نعم |
+| لغوي/رمز/نغمة | Pinyin/رمز/نغمة غير مفصولة؛ إجابة ناقصة | نعم للقياس |
+| وصول | alt/تباين/تسميات/بديل نصي للصوت/تخطي | نعم للأساسيات |
+| ترخيص/مصدر | أصل/كتاب بلا ترخيص أو مصدر | نعم |
+| تغطية | درس «منشور» بلا محتوى/هدف/تقييم | نعم للاعتماد |
+| اختبار حزمة | بصمة/عدد/تحميل دون اتصال/فهرس | نعم للتفعيل (P2-15/19) |
 
-- تقارير تحقق آلية + قائمة مراجعة بشرية لكل إصدار؛ لا يكفي اجتياز آلي.
-- **العناصر المجانية/المدفوعة:** `accessTier` على المقرر/الوحدة/الدرس/الاختبار (free/trial/paid/entitled)؛ الصلاحية تُحسب من الاشتراك/الشراء في Billing، والمحتوى المجاني يبقى قابلًا للاستخدام؛ لا يُقفل سجل/محاولة سابقة عند انتهاء الاشتراك.
+## 8. هندسة CMS والبيئات
 
-## 6. هندسة CMS والبيئات
+- **Backend:** وحدة `Content & Authoring` داخل Modular Monolith؛ PostgreSQL (جداول علائقية + JSONB للـ spec) + Object Storage للوسائط + CDN لاحقًا.
+- **API:** CRUD/إصدارات/سير عمل/معاينة/استيراد/تصدير؛ تحقق مركزي مشترك مع التفعيل/الاستعادة؛ أذونات لكل عملية.
+- **تسليم المحتوى:** `content-release` موقّع/مبصوم، تحميل تفاضلي/محلي، فهرس إصدارات؛ العميل يرفض الناقص/المتعارض ويعمل بآخر سليم.
+- **بيئات:** Dev/Staging/Production؛ Feature Flags؛ لا نشر مباشر من مسودة.
 
-- **Backend:** وحدة `Content & Authoring` داخل Modular Monolith؛ PostgreSQL (جداول علائقية + JSONB للـ spec) + Object Storage للوسائط + CDN للتسليم؛ لا DB منفصلة الآن.
-- **API:** CRUD/إصدارات/سير عمل/معاينة/استيراد/تصدير؛ تحقق مركزي (نفس مكتبة التحقق المستخدمة عند التفعيل/الاستعادة)؛ أذونات لكل عملية.
-- **تخزين:** مراجعات/سجل تغييرات كامل؛ نسخ احتياطي للوسائط ومصادرها؛ حد حجم ونوع؛ فحص أمان للوسائط المرفوعة.
-- **بيئات:** Dev (بيانات اصطناعية) → Staging (نسخة محتوى/اختبار) → Production؛ لا نشر مباشر من مسودة؛ Feature flag للمحتوى التجريبي/الدروس المدفوعة.
-- **تسليم المحتوى للعميل:** `content-release` موقّع/مبصوم، تحميل تفاضلي/محلي، فهرس إصدارات؛ العميل يرفض حزمة ناقصة/معارضة (P2-15) ويعمل بآخر إصدار سليم عند الفشل.
+## 9. الهجرة والقرارات
 
-## 7. الهجرة من الحالة الحالية
+**الهجرة الحالية:** استخراج محتوى `web` إلى مخطط بيانات لاحقًا مع حفظ المعرّفات/النصوص؛ تعريف `PolicyProfile` للغات؛ حزمة إصدار أولى للوحدة الحالية؛ لا فقد نصوص/أصول/تاريخ. **لا** جمع مناهج/كتب قبل تحديد المالك الدولة/المنهج/الكتب.
 
-1. استخراج بيانات `web/course.js/journey.js` الحالية إلى مخطط محتوى مُصدّر مع الحفاظ على المعرّفات/النصوص (خطوة تخطيط لاحقة، لا تُنفذ الآن).
-2. تعريف `PolicyProfile` لكل مادة: اللغة الحالية `LEARN-P2.1`؛ الرياضيات/العلوم لاحقًا بسياسات مستقلة.
-3. إنشاء حزمة إصدار أولى من وحدة المقصف/اللغة الحالية مع ترخيص ومراجعة واختبارات عدم كسر.
-4. أدوات استيراد جاف + تقرير فجوات + مقارنة مع المحتوى الحالي؛ لا فقد نصوص/ترتيب/أصول.
-5. توثيق ما لا يصلح للترحيل (نصوص داخلية، صيغ قديمة) وقرارات المالك.
-
-## 8. القرارات المؤجلة والمعايير
-
-- **مؤجل:** CMS UI متقدم، تدفق ترجمة آلي، محاكاة 3D/مختبرات، محتوى مساهمين، متجر دورات، ترحيل المحتوى الحقيقي قبل موافقة.
-- **معايير القبول:** مخطط JSON Schema/قاعدة بيانات موثق؛ تحقق يمنع النشر الناقص؛ سير عمل مراجعة/إصدار/رجوع مثبت؛ استيراد/تصدير مستدير بلا فقد؛ حزمة تعمل دون اتصال وتُرفض عند التلف؛ اختبار إضافة مادة/بند جديد دون تغيير نواة؛ تقارير مراجعة/ترخيص لكل بند.
+**مؤجل:** CMS UI متقدم، محتوى الرياضيات/الفيزياء/الأحياء، محتوى مساهمين، متجر دورات، ترحيل كتب حقيقية، تصحيح مقالي آلي.
+**معايير القبول:** مخطط JSON Schema/DB موثق؛ تحقق يمنع النشر الناقص؛ سير مراجعة/إصدار/رجوع؛ استيراد/تصدير مستدير؛ حزمة تعمل دون اتصال؛ إضافة مادة/كتاب/درس دون تغيير نواة؛ اختبارات عزل المواد؛ تقارير تغطية منفصلة عن تقدم المتعلم.

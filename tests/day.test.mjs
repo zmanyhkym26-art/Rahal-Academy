@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {example} from '../p2/events.mjs';
-import {present,respond,DAY} from '../p2/learning.mjs';
+import {present,respond,help,card,DAY} from '../p2/learning.mjs';
 import {empty,advance,rebuild} from '../p2/replay.mjs';
 import {planEvent,slotContext} from '../p2/schedule.mjs';
 const {planDay}=await import('../p2/day.mjs').catch(e=>{if(e.code!=='ERR_MODULE_NOT_FOUND') throw e;return {};});
@@ -114,4 +114,25 @@ test('12 an open attempt cannot bypass clock or zone guards and remains resumabl
  const resumed=day(f,2);
  assert.equal(resumed.reason,'resume'); assert.equal(resumed.plan.eventId,p.eventId);
  assert.equal(resumed.resume.eventId,q.eventId); assert.equal(f.rows.length,before);
+});
+test('R14 an open presentation later than now cannot be resumed until the clock returns',()=>{
+ const f=fixture();f.learn(1,1);
+ const p=day(f,2).plan;f.save(p);
+ const q=present(slotContext(p,1),at(2)+60*60000);f.save(q); // 11:00
+ const early=day(f,2,{now:at(2)+30*60000}); // 10:30
+ assert.equal(early.plan,null);assert.equal(early.reason,'clock');assert.equal(early.resume,undefined);
+ const resumed=day(f,2,{now:at(2)+90*60000}); // 11:30
+ assert.equal(resumed.reason,'resume');assert.equal(resumed.resume.eventId,q.eventId);
+ const accepted=card([q,respond(q,1,at(2)+30*60000)],c,at(2)+30*60000);
+ assert.equal(accepted.clockUnsafe,true);assert.equal(accepted.next,null);
+});
+test('R14 a hint later than now blocks resume even when its presentation is already in the past',()=>{
+ const f=fixture();f.learn(1,1);
+ const p=day(f,2).plan;f.save(p);
+ const q=present(slotContext(p,1),at(2)+15*60000);f.save(q); // 10:15
+ const h=help(q,'hint',at(2)+60*60000);f.save(h); // 11:00
+ const early=day(f,2,{now:at(2)+30*60000}); // 10:30
+ assert.equal(early.plan,null);assert.equal(early.reason,'clock');assert.equal(early.resume,undefined);
+ const resumed=day(f,2,{now:at(2)+65*60000}); // 11:05
+ assert.equal(resumed.reason,'resume');assert.equal(resumed.resume.eventId,h.eventId);
 });

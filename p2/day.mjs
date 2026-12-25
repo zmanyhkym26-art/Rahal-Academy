@@ -24,7 +24,8 @@ export function planDay({profile,rows,targets,bank,now,gates=[],sample=[],minute
   const gate=gateProgress(state), savedDay=gate?.day??old?.context.day;
   if(old && (savedDay===today||resume||gate?.pending) && ['subject','course','unit','bundle'].some(k=>old.context[k]!==profile[k]))
     return {plan:null,reason:'version'};
-  if(old && (old.context.zone!==profile.zone||savedDay>today||old.time>now||gate?.time>now)) return {plan:null,reason:'clock'};
+  if(old && (old.context.zone!==profile.zone||savedDay>today||old.time>now||gate?.time>now||
+     Object.values(state.positions).some(e=>e.time>now))) return {plan:null,reason:'clock'};
   if(resume) return {plan:old??null,resume,reason:'resume'};
   if(gate?.pending) return {plan:old,reason:'resume',nextSlot:state.started+1};
   if(savedDay===today) return {plan:old,reason:'saved'};

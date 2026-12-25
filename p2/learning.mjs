@@ -33,7 +33,7 @@ export function card(input,target,now) {
   const history=[], evidence=[], assistance=[], cycles=[];
   let prior, shown, last=null, supported=0, measured=0, status='unmeasured', lastError=null;
   const ladder=[1,3,7,14,30];
-  let first=null,due=null,retryAt=null,level=-1,recover=0,clockUnsafe=false,clock=null,zone,exposureGap=null;
+  let first=null,due=null,retryAt=null,level=-1,recover=0,clockUnsafe=false,clock=null,zone,exposureGap;
   learningDay(now,target.zone);
   for(const raw of input) {
     if(raw.schema!==3||key(raw.context)!==wanted) continue;
@@ -57,8 +57,8 @@ export function card(input,target,now) {
     }
     if(e.type==='hinted') {days.add(day);last=t;continue;}
     const kind=classify(e), fresh=!seen.has(c.item);
-    const gap=exposureGap ?? (last===null||shown===undefined?null:shown-last);
-    exposureGap=null;
+    const gap=exposureGap===undefined?null:exposureGap;
+    exposureGap=undefined;
     const exposed=diagnosticDay.get(c.family)===day;
     const valid=c.day===day && !clockUnsafe && kind==='independent' && fresh && !exposed && !days.has(day);
     const fact={id:e.eventId,day,time:t,kind,score:e.score,error:e.error,reason:e.reason,help:e.help,

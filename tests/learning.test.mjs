@@ -151,3 +151,21 @@ test('09 a same-day correction never resets interval; timed-out new day cannot e
  const expired=card([...start,late,reply(late,1,{},at(4))]);
  assert.equal(expired.status,'initial');assert.equal(expired.due,at(2));
 });
+test('R15 first exposure has no fabricated gap',()=>{
+ const p=present({},1);
+ assert.equal(card([p,reply(p,1,{},at(1)+5000)],c,at(2)).history[0].gap,null);
+});
+test('R15 a hint on first exposure does not create a negative gap',()=>{
+ const p=present({},1),h=api.help(p,'hint',at(1)+5000);
+ assert.equal(card([p,h,reply(h,1,{},at(1)+10000)],c,at(2)).history.at(-1).gap,null);
+});
+test('R15 a normal hint preserves the real exposure gap and clock regression remains visible',()=>{
+ const first=attempt(1);
+ const p=present({item:71,family:7,slot:701},2),h=api.help(p,'hint',at(2)+5000);
+ const normal=card([...first,p,h,reply(h,1,{},at(2)+10000)],c,at(3));
+ assert.equal(normal.history.at(-1).gap,D);
+ const back=api.present({...c,item:72,family:8,slot:702},at(1)-5000);
+ const regressed=card([...first,back,reply(back,1,{},at(1)-4000)],c,at(3));
+ assert.equal(regressed.clockUnsafe,true);assert.equal(regressed.next,null);
+ assert.equal(regressed.history.at(-1).gap,-5000);
+});

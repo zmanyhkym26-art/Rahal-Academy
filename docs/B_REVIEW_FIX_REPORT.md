@@ -1,6 +1,6 @@
 # تقرير إصلاحات فرع fix/phase-b-review — 26 ديسمبر 2026
 
-**الأساس:** فرع `review/phase-b` عند `6c2d6aef820fea938784dc06b044e9638d772279`، ويبقى هذا الفرع ثابتًا دون تعديل. جميع الإصلاحات أدناه محلية على `fix/phase-b-review`؛ لا Push ولا Merge ولا نشر ولا بدء C.
+**الأساس:** فرع `review/phase-b` عند `6c2d6aef820fea938784dc06b044e9638d772279`، ويبقى هذا الفرع ثابتًا دون تعديل. جميع الإصلاحات أدناه محلية على `fix/phase-b-review`؛ لا Push ولا Merge ولا نشر ولا بدء C. تشمل الوثيقة دورة الإصلاح الأولى (Commit `6020d404…`) ودورة R14/R15 اللاحقة، مع تمييز نتائج كل نسخة.
 
 ## 1. مصفوفة السبب الجذري → الإصلاح → الاختبار → الدليل
 
@@ -19,6 +19,8 @@
 | R11 | اختبارات تقبل أي خطأ/تعارض أو لا تعيد قراءة الحالة | `parts.refused` يطلب رمزًا/اسمًا؛ strict يتحقق من `INVALID_PROFILE` و`STALE_GENERATION`؛ restore يتحقق من `AbortError/UNKNOWN_BACKUP/DAMAGED_BACKUP`؛ crash يعيد قراءة owner/generation ويقارن الصفوف كاملة؛ quarantine/owner tests | الفشل قبل الإصلاح/التشديد ظهر في parts/strict السابق، ثم كل الاختبارات المشددة نجحت | strict 58، browser 130، recovery 33، parts 40، crash 7×2 |
 | R12 | أرشيف v3 معاد التوقيع بتبديل صفوف صالح البصمات | لا إصلاح إنتاجي مطلوب؛ رفض `PAGE_ORDER` من `installPages` | أُضيف اختبار forged archive في `tests/parts.mjs` ونجح | parts |
 | R13 | تلف بنية الفهرس/الدليل وصفحة يتيمة وtakeOver بعد تلف صفحة/ذيل | فحص كامل موجود؛ أُضيفت تغطية | 4 اختبارات تلف دليل + takeOver page/tail مع مقارنة owner/generation في `tests/strict.mjs`، و7 اختبارات crash | strict 58، crash 7 |
+| R14 | `planDay` فحص `old.time`/`gate.time` فقط، ولم يفحص أحدث حدث للمحاولة المفتوحة (present/hint)؛ عند إرجاع الساعة بعد عرض 11:00 إلى 10:30 أعاد `resume` | فحص كل أحدث `state.positions` `time>now` قبل resume في `p2/day.mjs`؛ لا تغيير على السجل أو الخطة أو الاستئناف عند عودة الوقت | اختبارا `tests/day.test.mjs` (عرض لاحق ثم تلميح لاحق) كانا يعيدان الخطة/`resume` ثم صارا `clock`، وعاد `resume` عند 11:30/11:05؛ `card` بعد إجابة 10:30 أعطى `clockUnsafe=true` و`next=null` | `node --test tests/day.test.mjs` |
+| R15 | `exposureGap` استخدم `null` كقيمة ابتدائية ودلالة "لا تعرض سابق"، ثم fallback `shown-last` عند `?? null`؛ أول تعرض أعطى 0، وتلميح بعد 5 ثوانٍ أعطى -5000 | استخدام `undefined` كعلم "لم يُحسب بعد"، و`gap = exposureGap === undefined ? null : exposureGap` دون fallback؛ الاحتفاظ بـ`last` عند hint كما كان | اختبارات `tests/learning.test.mjs`: أول تعرض 0→`null`، تلميح أول -5000→`null`، تلميح عادي يحفظ فجوة `DAY`، وتراجع ساعة حقيقي يبقي gap=-5000 مع `clockUnsafe=true` و`next=null`؛ اختبار العرض المهجور 23 ساعة بقي أخضر | `node --test tests/learning.test.mjs` |
 
 ## 2. ما أُغلق من B_REVIEW_FOLLOWUP وما استُبعد بمبرر
 
@@ -30,15 +32,28 @@
   - سباق إعادة تثبيت الحاجز مع كاتب منتظر: اختبارات retry quarantine/peer fence تغطي السلوك الحالي؛ لا وسيلة حتمية لفرض ترتيب الطابور في هذا النطاق.
   - سياسة `switch` (يوم تعليق واحد) ما زالت قرار مالك/تربويًا معلنًا، لا يعتمدها التقرير تلقائيًا.
 
-## 3. نتائج التشغيل النهائية
+## 3. نتائج Commit 6020d404 (الدورة الأولى — محفوظة)
+
+هذه النتائج تخص نسخة الإصلاح الأولى التي رُفعت للمراجعة المستقلة عند `6020d4045721757bcbdce5c93524d83cabfe5ca7`، وتُحفظ كما هي لتمييزها عن دورة R14/R15.
 
 - `node check.cjs`: PASS (تحقق الأصول/المنهج/اللغة/العزل).
 - `node --test tests/*.test.mjs`: **109/109**.
 - `node --test tests/ui-review.cjs tests/companion.cjs`: **34/34** (لم تتغير واجهة V1).
 - `tests/crash.py`: **7/7** في Chrome و**7/7** في Edge.
 - `tests/verify.py --scale --edge`: **PASS، الخروج 0**؛ Node **109/109**؛ لكل من Chrome وEdge: **130 + 26 + 10 + 58 + 40 = 264** تحققًا (browser، learning، bulk/scale، strict، parts)؛ سجل التشغيل المحلي `fix-phase-b-verify.log`. ملاحظة: لم تُعَد كتابة `ACCEPTANCE_RESULTS.json`/`.zip` القديمة الخاصة بلقطة المراجعة.
-- `git status` بعد الالتزام المتوقع: نظيف؛ الفروع main/develop/review/phase-b دون تغيير.
 
-## 4. الحالة
+## 4. نتائج دورة R14/R15 (النسخة الجديدة — محلية)
 
-`review/phase-b` مرجع ثابت عند `6c2d6ae`. فرع العمل `fix/phase-b-review` محلي، ولا Push ولا Merge ولا نشر ولا بدء C.
+قبل الإصلاح أُعيد إنتاج المشكلتين فعليًا: R14 أعاد خطة/`resume` بدل `clock` في الحالتين (عرض 11:00 ثم 10:30، وتلميح 11:00 مع عرض 10:15 ثم 10:30)؛ R15 أعطى `gap=0` لأول تعرض و`gap=-5000` مع تلميح بعد 5 ثوانٍ. ثم طُبقت الإصلاحات فأصبحت الاختبارات الجديدة خضراء.
+
+- `node check.cjs`: PASS.
+- `node --test tests/*.test.mjs`: **114/114** (109 السابقة + 5 اختبارات R14/R15)، 0 فشل.
+- `node --test tests/ui-review.cjs tests/companion.cjs`: **34/34** دون تغيير.
+- `tests/verify.py --edge`: **PASS، الخروج 0**؛ Node **114/114**؛ Chrome: browser **130** + learning **26**؛ Edge: browser **130** + learning **26**؛ `baseline + contract + browser(s): 2`. سجل التشغيل المحلي `fix-phase-b-r14-r15-verify.log`.
+- اختبارات التثبيت القائمة (الاحتفاظ/الإتقان/التلميحات/جدولة المراجعات) ضمن `learning.test.mjs` و`day.test.mjs` و`browser.py` و`learning_browser.py` بقيت خضراء؛ اختبار العرض المهجور (23 ساعة) وفجوة `DAY` مع تلميح عادي مؤكدان.
+- أدلة الدورة الأولى (`fix-phase-b-verify.log` وبصمات/ملفات `ACCEPTANCE_RESULTS.json`/`.zip` القديمة) محفوظة ولم تُستبدل؛ النسخة البعيدة ما زالت عند `6020d4045721757bcbdce5c93524d83cabfe5ca7`، ولم يُنفذ Push لهذه الدورة.
+- `git status` بعد الالتزام المحلي: نظيف؛ الفروع main/develop/review/phase-b دون تغيير.
+
+## 5. الحالة
+
+`review/phase-b` مرجع ثابت عند `6c2d6ae`. فرع العمل `fix/phase-b-review` محلي؛ دورة R14/R15 ملتزمة محليًا فقط، ولا Push ولا Merge ولا نشر ولا بدء C.

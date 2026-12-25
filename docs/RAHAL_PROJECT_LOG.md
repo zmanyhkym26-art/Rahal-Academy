@@ -229,3 +229,9 @@
 - أُنشئ `fix/phase-b-review` من `6c2d6ae` وبقي `review/phase-b` ثابتًا. عولجت ملاحظات `B_REVIEW_FOLLOWUP`: حماية resume من تجاوز الساعة/المنطقة، منع تكرار pinned في tasks/deferred، رفض null في الفهرس والنسخ بأخطاء مجال، توقيت switch (يوم الدورة rest ثم اليوم التالي switch)، probe الاحتفاظ مقابل transfer، تحديث زمن التعرض عند العرض، سباق takeOver/append بلا await في المحركين، عزل sweep لكل المقابض، صفحة يتيمة، DOMException precedence، وتشديد اختبارات الأخطاء وقراءة المالك بعد الرفض. أُضيفت تغطية تلف الدليل والأرشيف المعاد توقيعه وtakeOver بعد تلف صفحة/ذيل.
 - الاختبارات: `node check.cjs` PASS؛ `node --test tests/*.test.mjs` **109/109**؛ اختبارات واجهة V1 Node **34/34**؛ crash **7/7** في Chrome و**7/7** Edge؛ والتحقق الشامل `tests/verify.py --scale --edge` **PASS** بخروج 0: Node **109/109** و**264 تحققًا لكل متصفح** (130+26+10+58+40). التفاصيل في [B_REVIEW_FIX_REPORT](B_REVIEW_FIX_REPORT.md). لم تتغير واجهة V1 في هذه الجولة.
 - أدلة المراجعة القديمة `ACCEPTANCE_RESULTS.json`/`.zip` تخص اللقطة `6c2d6ae` ولم تُستبدل؛ التقرير الجديد يوضح ذلك ولا يُفهم منه اعتماد B. لا Push/دمج/نشر/بدء C.
+
+## دورة R14/R15 — 26 ديسمبر 2026
+
+- عُدّل `p2/day.mjs` ليفحص زمن أحدث حدث مؤكد في `state.positions` (بما فيه عرض/تلميح المحاولة المفتوحة) قبل `resume`، وعُدّل `p2/learning.mjs` لاستخدام `undefined` كعلم عدم حساب `exposureGap` بدل `null`/fallback `shown-last`.
+- أُعيد إنتاج الحالتين قبل الإصلاح (R14: resume/خطة بدل clock؛ R15: gap=0 وgap=-5000)، ثم أُضيفت 5 اختبارات في `tests/day.test.mjs` و`tests/learning.test.mjs` ونجحت.
+- النتائج الجديدة: Node **114/114**؛ واجهة/رفيق Node **34/34**؛ `tests/verify.py --edge` PASS بخروج 0: browser **130** وlearning **26** لكل من Chrome وEdge؛ أدلة الدورة الأولى محفوظة. التفاصيل في [B_REVIEW_FIX_REPORT](B_REVIEW_FIX_REPORT.md). لا Push/دمج/نشر/بدء C.

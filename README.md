@@ -24,11 +24,12 @@ python -m http.server 8080 --bind 127.0.0.1 --directory web
 
 ## المراجع
 
-- [الخطة الرئيسية 1.8](docs/RAHAL_MASTER_PLAN.md)
+- [الخطة الرئيسية v3.0 — التوجيه الاستراتيجي العالمي](docs/RAHAL_MASTER_PLAN.md)
 - [سجل القرارات](docs/RAHAL_PROJECT_LOG.md)
 - [خطة المرحلة الثانية — اختبار محلي حتى بوابة ب](docs/RAHAL_PHASE_02_PLAN.md)
+- **فهرس الوثائق الاستراتيجية:** [رؤية المنتج](docs/RAHAL_PRODUCT_VISION.md) · [المعمارية القابلة للتوسع](docs/RAHAL_SCALABLE_ARCHITECTURE.md) · [الجودة العالمية](docs/RAHAL_GLOBAL_QUALITY_PLAN.md) · [خارطة الطريق التقنية](docs/RAHAL_TECHNICAL_ROADMAP.md) · [معمارية المحتوى](docs/RAHAL_CONTENT_ARCHITECTURE.md) · [استراتيجية AI](docs/RAHAL_AI_STRATEGY.md) · [استراتيجية التسويق](docs/RAHAL_MONETIZATION_STRATEGY.md) · [البنية التحتية](docs/RAHAL_INFRASTRUCTURE_PLAN.md) · [تقديرات التكاليف](docs/RAHAL_COST_ESTIMATION.md) · [نظام التصميم](docs/RAHAL_DESIGN_SYSTEM.md).
 
-الوثائق نسخ للمشاركة بعد تعميم التفاصيل الشخصية. إحالات أرشيف المرحلة الأولى نصية؛ الأدلة الخام والنسخ الاحتياطية خارج المستودع. لا تمثل الخطة تنفيذًا.
+الوثائق نسخ للمشاركة بعد تعميم التفاصيل الشخصية. إحالات أرشيف المرحلة الأولى نصية؛ الأدلة الخام والنسخ الاحتياطية خارج المستودع. لا تمثل الخطة تنفيذًا. **التوجيه v3.0** يوسّع الرؤية إلى منصة عالمية متعددة المواد/الأدوار/التجارة دون إذن بتنفيذ خدمات أو حسابات أو استضافة أو AI أو بدء C؛ حالة الاعتماد الحالية: B غير معتمدة نهائيًا وC لم تبدأ.
 
 ## سير العمل
 

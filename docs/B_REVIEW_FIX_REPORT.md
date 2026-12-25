@@ -20,6 +20,7 @@
 | R12 | أرشيف v3 معاد التوقيع بتبديل صفوف صالح البصمات | لا إصلاح إنتاجي مطلوب؛ رفض `PAGE_ORDER` من `installPages` | أُضيف اختبار forged archive في `tests/parts.mjs` ونجح | parts |
 | R13 | تلف بنية الفهرس/الدليل وصفحة يتيمة وtakeOver بعد تلف صفحة/ذيل | فحص كامل موجود؛ أُضيفت تغطية | 4 اختبارات تلف دليل + takeOver page/tail مع مقارنة owner/generation في `tests/strict.mjs`، و7 اختبارات crash | strict 58، crash 7 |
 | R14 | `planDay` فحص `old.time`/`gate.time` فقط، ولم يفحص أحدث حدث للمحاولة المفتوحة (present/hint)؛ عند إرجاع الساعة بعد عرض 11:00 إلى 10:30 أعاد `resume` | فحص كل أحدث `state.positions` `time>now` قبل resume في `p2/day.mjs`؛ لا تغيير على السجل أو الخطة أو الاستئناف عند عودة الوقت | اختبارا `tests/day.test.mjs` (عرض لاحق ثم تلميح لاحق) كانا يعيدان الخطة/`resume` ثم صارا `clock`، وعاد `resume` عند 11:30/11:05؛ `card` بعد إجابة 10:30 أعطى `clockUnsafe=true` و`next=null` | `node --test tests/day.test.mjs` |
+| R14b | المراجعة المستقلة: شرط `old &&` كان يحجب فحص زمن المحاولة المفتوحة عند غياب خطة يومية محفوظة، مع أن السجل يقبل present/hint دون planned (`p2/replay.mjs` لا يشترط الخطة؛ اختبارات learning/day تنشيء أحداثًا دون خطة) | فصل فحص الساعة عن `old`: `open.some(e=>e.context.zone!==profile.zone) || positions.some(e=>e.time>now)` قبل resume، مع إبقاء فحوص `old` الخاصة بها | اختبارا `tests/day.test.mjs`: محاولة مفتوحة بلا خطة (عرض 11:00 ثم 10:30؛ وتلميح 11:00 مع عرض 10:15 ثم 10:30) كانا `resume` ثم صارا `clock`، وعاد `resume` عند 11:30/11:05؛ اختبار التدريب الآمن `skewed` بقي يعيد practice | `node --test tests/day.test.mjs` |
 | R15 | `exposureGap` استخدم `null` كقيمة ابتدائية ودلالة "لا تعرض سابق"، ثم fallback `shown-last` عند `?? null`؛ أول تعرض أعطى 0، وتلميح بعد 5 ثوانٍ أعطى -5000 | استخدام `undefined` كعلم "لم يُحسب بعد"، و`gap = exposureGap === undefined ? null : exposureGap` دون fallback؛ الاحتفاظ بـ`last` عند hint كما كان | اختبارات `tests/learning.test.mjs`: أول تعرض 0→`null`، تلميح أول -5000→`null`، تلميح عادي يحفظ فجوة `DAY`، وتراجع ساعة حقيقي يبقي gap=-5000 مع `clockUnsafe=true` و`next=null`؛ اختبار العرض المهجور 23 ساعة بقي أخضر | `node --test tests/learning.test.mjs` |
 
 ## 2. ما أُغلق من B_REVIEW_FOLLOWUP وما استُبعد بمبرر
@@ -47,9 +48,9 @@
 قبل الإصلاح أُعيد إنتاج المشكلتين فعليًا: R14 أعاد خطة/`resume` بدل `clock` في الحالتين (عرض 11:00 ثم 10:30، وتلميح 11:00 مع عرض 10:15 ثم 10:30)؛ R15 أعطى `gap=0` لأول تعرض و`gap=-5000` مع تلميح بعد 5 ثوانٍ. ثم طُبقت الإصلاحات فأصبحت الاختبارات الجديدة خضراء.
 
 - `node check.cjs`: PASS.
-- `node --test tests/*.test.mjs`: **114/114** (109 السابقة + 5 اختبارات R14/R15)، 0 فشل.
+- `node --test tests/*.test.mjs`: **116/116** (109 السابقة + 5 اختبارات R14/R15 + 2 لـR14b للمحاولة المفتوحة دون خطة)، 0 فشل.
 - `node --test tests/ui-review.cjs tests/companion.cjs`: **34/34** دون تغيير.
-- `tests/verify.py --edge`: **PASS، الخروج 0**؛ Node **114/114**؛ Chrome: browser **130** + learning **26**؛ Edge: browser **130** + learning **26**؛ `baseline + contract + browser(s): 2`. سجل التشغيل المحلي `fix-phase-b-r14-r15-verify.log`.
+- `tests/verify.py --edge`: **PASS، الخروج 0**؛ Node **116/116**؛ Chrome: browser **130** + learning **26**؛ Edge: browser **130** + learning **26**؛ `baseline + contract + browser(s): 2`. سجل التشغيل المحلي `fix-phase-b-r14-r15-verify.log` (أُعيد تشغيله بعد R14b).
 - اختبارات التثبيت القائمة (الاحتفاظ/الإتقان/التلميحات/جدولة المراجعات) ضمن `learning.test.mjs` و`day.test.mjs` و`browser.py` و`learning_browser.py` بقيت خضراء؛ اختبار العرض المهجور (23 ساعة) وفجوة `DAY` مع تلميح عادي مؤكدان.
 - أدلة الدورة الأولى (`fix-phase-b-verify.log` وبصمات/ملفات `ACCEPTANCE_RESULTS.json`/`.zip` القديمة) محفوظة ولم تُستبدل؛ النسخة البعيدة ما زالت عند `6020d4045721757bcbdce5c93524d83cabfe5ca7`، ولم يُنفذ Push لهذه الدورة.
 - `git status` بعد الالتزام المحلي: نظيف؛ الفروع main/develop/review/phase-b دون تغيير.

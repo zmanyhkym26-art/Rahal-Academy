@@ -20,12 +20,12 @@ export function planDay({profile,rows,targets,bank,now,gates=[],sample=[],minute
      targets.some(t=>['profileId','subject','course','unit','bundle','zone'].some(k=>t[k]!==profile[k]))) throw Error('INVALID_SCOPE');
   if(typeof writable!=='boolean') throw Error('INVALID_DAY');
   if(!writable) return {plan:null,reason:'unsafe'};
-  const resume=Object.values(state.positions).find(e=>e.type!=='answered');
-  const gate=gateProgress(state), savedDay=gate?.day??old?.context.day;
+  const positions=Object.values(state.positions), open=positions.filter(e=>e.type!=='answered');
+  const resume=open[0], gate=gateProgress(state), savedDay=gate?.day??old?.context.day;
   if(old && (savedDay===today||resume||gate?.pending) && ['subject','course','unit','bundle'].some(k=>old.context[k]!==profile[k]))
     return {plan:null,reason:'version'};
-  if(old && (old.context.zone!==profile.zone||savedDay>today||old.time>now||gate?.time>now||
-     Object.values(state.positions).some(e=>e.time>now))) return {plan:null,reason:'clock'};
+  if((old && (old.context.zone!==profile.zone||savedDay>today||old.time>now||gate?.time>now)) ||
+     open.some(e=>e.context.zone!==profile.zone) || positions.some(e=>e.time>now)) return {plan:null,reason:'clock'};
   if(resume) return {plan:old??null,resume,reason:'resume'};
   if(gate?.pending) return {plan:old,reason:'resume',nextSlot:state.started+1};
   if(savedDay===today) return {plan:old,reason:'saved'};

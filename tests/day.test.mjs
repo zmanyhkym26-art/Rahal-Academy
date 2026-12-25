@@ -136,3 +136,20 @@ test('R14 a hint later than now blocks resume even when its presentation is alre
  const resumed=day(f,2,{now:at(2)+65*60000}); // 11:05
  assert.equal(resumed.reason,'resume');assert.equal(resumed.resume.eventId,h.eventId);
 });
+test('R14 an open attempt without a saved daily plan also waits for the clock before resuming',()=>{
+ const f=fixture();
+ const q=present({...c,slot:1,item:99,family:99,situation:99},at(2)+60*60000);f.save(q); // 11:00
+ const early=day(f,2,{now:at(2)+30*60000}); // 10:30
+ assert.equal(early.plan,null);assert.equal(early.reason,'clock');assert.equal(early.resume,undefined);
+ const resumed=day(f,2,{now:at(2)+90*60000}); // 11:30
+ assert.equal(resumed.plan,null);assert.equal(resumed.reason,'resume');assert.equal(resumed.resume.eventId,q.eventId);
+});
+test('R14 a hint on an open attempt without a saved plan blocks resume until the clock returns',()=>{
+ const f=fixture();
+ const q=present({...c,slot:1,item:99,family:99,situation:99},at(2)+15*60000);f.save(q); // 10:15
+ const h=help(q,'hint',at(2)+60*60000);f.save(h); // 11:00
+ const early=day(f,2,{now:at(2)+30*60000}); // 10:30
+ assert.equal(early.plan,null);assert.equal(early.reason,'clock');assert.equal(early.resume,undefined);
+ const resumed=day(f,2,{now:at(2)+65*60000}); // 11:05
+ assert.equal(resumed.plan,null);assert.equal(resumed.reason,'resume');assert.equal(resumed.resume.eventId,h.eventId);
+});
